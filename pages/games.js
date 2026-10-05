@@ -1,9 +1,7 @@
+import SiteHeader from '../components/SiteHeader';
 import { useMemo, useState } from 'react';
 import { getSession } from '../lib/session';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 
 export async function getServerSideProps({ req }) {
   const session = await getSession(req);
@@ -60,21 +58,8 @@ export default function Games({ user }) {
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          {user ? <AccountMenu user={user} /> : <a className="btn secondary" href="/api/auth/login">{t.signIn}</a>}
-        </div>
-      </div>
+      <SiteHeader user={user} active="games" />
 
-      <NavBar active="games" />
 
       <section className="games-hero fade-in-up d1">
         <div>

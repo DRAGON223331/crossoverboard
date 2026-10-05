@@ -1,11 +1,9 @@
+import SiteHeader from '../components/SiteHeader';
 import Link from 'next/link';
 import { getSession } from '../lib/session';
 import { fetchManageableMutualGuilds, guildIconUrl } from '../lib/discord';
 import { isOwner } from '../lib/owner';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 import { avatarProxyUrl } from '../lib/profiles';
 
 export async function getServerSideProps({ req }) {
@@ -37,21 +35,8 @@ export default function Servers({ user, guilds, loadError, showOwnerLinks }) {
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          <AccountMenu user={user} />
-        </div>
-      </div>
+      <SiteHeader user={user} active="servers" />
 
-      <NavBar active="servers" />
 
       <Link href="/profile" prefetch className="profile-card profile-card-link fade-in-up d1">
         {avatarUrl96 ? (

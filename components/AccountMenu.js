@@ -48,7 +48,6 @@ export default function AccountMenu({ user }) {
           <Link href="/api/auth/logout" className="account-signout">↪ {t.signOut}</Link>
         </div>
       )}
-      <a className="account-signout-inline" href="/api/auth/logout">{t.signOut}</a>
     </div>
   );
 }

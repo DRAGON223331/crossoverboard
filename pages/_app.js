@@ -53,6 +53,13 @@ function StartupOverlay({ onComplete }) {
 
 export default function App({ Component, pageProps }) {
   const [siteVisible, setSiteVisible] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('cx-theme');
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+    } catch {}
+  }, []);
   const completeStartup = () => setSiteVisible(true);
 
   return (

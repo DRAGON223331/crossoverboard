@@ -1,11 +1,9 @@
+import SiteHeader from '../components/SiteHeader';
 import { getSession } from '../lib/session';
 import { getUserProfile } from '../lib/redis';
 import { fetchManageableMutualGuilds } from '../lib/discord';
 import { isOwner } from '../lib/owner';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 import { avatarProxyUrl } from '../lib/profiles';
 
 export async function getServerSideProps({ req }) {
@@ -73,21 +71,8 @@ export default function Profile({ user, guildCount, owner, profile }) {
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          <AccountMenu user={user} />
-        </div>
-      </div>
+      <SiteHeader user={user} active="profile" />
 
-      <NavBar active="profile" />
       <h1 className="page-title fade-in-up d1">{t.profileTitle}</h1>
       <p className="lede fade-in-up d1">{t.profileLede}</p>
 

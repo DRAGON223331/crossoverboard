@@ -1,8 +1,6 @@
+import SiteHeader from '../components/SiteHeader';
 import { getSession } from '../lib/session';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 
 // Public page — no login required, so anyone can check what the bot can do
 // before (or without) signing in. If they're already logged in we still show
@@ -28,25 +26,8 @@ export default function Commands({ user }) {
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          {user ? (
-          <AccountMenu user={user} />
-          ) : (
-            <a className="btn secondary" href="/api/auth/login">{t.signIn}</a>
-          )}
-        </div>
-      </div>
+      <SiteHeader user={user} active="commands" />
 
-      <NavBar active="commands" />
       <h1 className="page-title fade-in-up d1">{t.commandsTitle}</h1>
       <p className="lede fade-in-up d1">{t.commandsLede}</p>
 

@@ -1,11 +1,9 @@
+import SiteHeader from '../components/SiteHeader';
 import { useState, useRef, useCallback } from 'react';
 import { getSession } from '../lib/session';
 import { isOwner } from '../lib/owner';
 import { getPlayersDirectory, getPlayersVisibility } from '../lib/redis';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 
 // First paint only ever renders this many cards server-side. Everything past
 // that comes from /api/players on demand ("load more" / search), so a large
@@ -186,21 +184,8 @@ export default function Players({ user, owner, initialPlayers, initialTotal, vis
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          <AccountMenu user={user} />
-        </div>
-      </div>
+      <SiteHeader user={user} active="players" />
 
-      <NavBar active="players" />
       <h1 className="page-title fade-in-up d1">{t.playersTitle}</h1>
       <p className="lede fade-in-up d1">{t.playersLede}</p>
 

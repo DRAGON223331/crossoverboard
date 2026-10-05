@@ -1,10 +1,8 @@
+import SiteHeader from '../components/SiteHeader';
 import { getSession } from '../lib/session';
 import { fetchManageableMutualGuilds, guildIconUrl, fetchBotStatus } from '../lib/discord';
 import { getUserProfile } from '../lib/redis';
 import { useLanguage } from '../lib/i18n';
-import LanguageSwitcher from '../components/LanguageSwitcher';
-import NavBar from '../components/NavBar';
-import AccountMenu from '../components/AccountMenu';
 import BotStatusCard from '../components/BotStatusCard';
 
 export async function getServerSideProps({ req }) {
@@ -57,28 +55,18 @@ export default function Home({ user, profile, guilds, botStatus }) {
 
   return (
     <div className="shell">
-      <div className="topline fade-in-down">
-        <div className="brand">
-          <img src="/crossover-logo.png" alt="" className="brand-logo" />
-          Crossover <span>{t.brandSuffix}</span>
-        </div>
-        <div className="topline-right">
-          <div className="top-actions">
-            <a className="btn secondary top-invite" href="/api/invite">{t.addCrossover}</a>
-            <LanguageSwitcher />
-          </div>
-          <AccountMenu user={user} />
-        </div>
+      <SiteHeader user={user} active="home" />
+
+
+      <div className="home-topbar fade-in-up">
+        <p className="kicker">{t.homeGreeting(user.username)}</p>
+        <BotStatusCard status={botStatus} />
       </div>
-
-      <NavBar active="home" />
-
-      <BotStatusCard status={botStatus} />
 
       <section className="home-hero fade-in-up">
         <div>
-          <p className="kicker">{t.homeGreeting(user.username)}</p>
-          <h1>{t.homeLede}</h1>
+          <h1>{t.homeTitle}</h1>
+          <p className="home-lede">{t.homeLedeShort}</p>
           <div className="hero-actions">
             <a className="btn glow" href="/profile">{t.homeViewProfile}</a>
             <a className="btn secondary" href="/commands">{t.homeExploreCommands}</a>
@@ -86,24 +74,31 @@ export default function Home({ user, profile, guilds, botStatus }) {
         </div>
         <div className="home-level-card">
           <div className="home-level-top">
-            <span>{t.homeLevel}</span>
+            <span className="home-level-label"><span aria-hidden="true">🏆</span> {t.homeLevel}</span>
             <strong>{profile?.level ?? 1}<small>/100</small></strong>
           </div>
           <div className="level-track">
-            <span style={{ width: `${Math.min(100, ((profile?.level ?? 1) / 100) * 100)}%` }} />
+            <span style={{ width: `${Math.max(2, Math.min(100, profile?.level ?? 1))}%` }} />
           </div>
           <div className="home-level-meta">
             <span>{profile?.points ?? 0} {t.homePoints}</span>
+          </div>
+          <div className="level-divider" />
+          <div className="home-level-meta">
             <span>{t.homeProgress(playedCount, engines.length)}</span>
+            <span>{Math.round((playedCount / engines.length) * 100)}%</span>
+          </div>
+          <div className="level-track thin">
+            <span style={{ width: `${Math.round((playedCount / engines.length) * 100)}%` }} />
           </div>
         </div>
       </section>
 
       <div className="stats-row home-stats fade-in-up d1">
-        <div className="stat-box"><div className="stat-num">{profile?.points ?? 0}</div><div className="stat-label">{t.homePoints}</div></div>
-        <div className="stat-box"><div className="stat-num">{profile ? `${profile.w}/${profile.l}` : '0/0'}</div><div className="stat-label">{t.homeRecord}</div></div>
-        <div className="stat-box"><div className="stat-num">{profile?.best ?? 0}</div><div className="stat-label">{t.homeStreak}</div></div>
-        <div className="stat-box"><div className="stat-num">{profile?.achievements?.length ?? 0}/4</div><div className="stat-label">{t.homeAchievements}</div></div>
+        <div className="stat-box"><span className="stat-icon" aria-hidden="true">⭐</span><div className="stat-num">{profile?.points ?? 0}</div><div className="stat-label">{t.homePoints}</div></div>
+        <div className="stat-box"><span className="stat-icon" aria-hidden="true">⚔️</span><div className="stat-num">{profile ? `${profile.w}/${profile.l}` : '0/0'}</div><div className="stat-label">{t.homeRecord}</div><div className="stat-hint">{t.homeRecordHint}</div></div>
+        <div className="stat-box"><span className="stat-icon" aria-hidden="true">🔥</span><div className="stat-num">{profile?.best ?? 0}</div><div className="stat-label">{t.homeStreak}</div></div>
+        <div className="stat-box"><span className="stat-icon" aria-hidden="true">🏅</span><div className="stat-num">{profile?.achievements?.length ?? 0}/4</div><div className="stat-label">{t.homeAchievements}</div></div>
       </div>
 
       <section className="home-section fade-in-up d2">
