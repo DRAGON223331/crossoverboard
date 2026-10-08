@@ -181,7 +181,7 @@ a:hover { text-decoration: underline; }
 }
 
 .shell {
-  max-width: 1040px;
+  max-width: min(1600px, 96vw);
   margin: 0 auto;
   padding: 28px 24px 96px;
   position: relative;
@@ -2188,16 +2188,22 @@ html[data-theme='light'] .premium-pill { color: #a66a00; border-color: rgba(166,
 
 /* Compact by default: the shell is only 1040px wide, so the invite and
    premium buttons are icon-only (full text in the tooltip). */
-.invite-label, .premium-label { display: none; }
-.header-actions .top-invite { padding: 0; width: 38px; height: 38px; justify-content: center; border-radius: 11px; }
-.premium-pill { padding: 0; width: 38px; justify-content: center; border-radius: 11px; }
-.nav-item { padding: 8px 11px; }
-.main-nav { gap: 2px; }
-.header-actions { gap: 6px; }
-.site-header .account-name { display: none; }
+.header-actions .top-invite { height: 38px; padding: 0 14px; white-space: nowrap; border-radius: 11px; font-weight: 700; }
+.premium-pill { padding: 0 13px; }
+.nav-item { padding: 8px 12px; }
+.main-nav { gap: 4px; }
+.header-actions { gap: 8px; }
 .site-header .account-trigger { padding: 4px 8px 4px 4px; }
+/* narrower laptops: fall back to icon-only to avoid crowding */
+@media (max-width: 1280px) {
+  .premium-label { display: none; }
+  .premium-pill { padding: 0; width: 38px; justify-content: center; border-radius: 11px; }
+  .site-header .account-name { display: none; }
+}
 @media (max-width: 1100px) {
   .brand-suffix { display: none; }
+  .invite-label { display: none; }
+  .header-actions .top-invite { padding: 0; width: 38px; justify-content: center; }
 }
 
 /* ── Phones: nav becomes a bottom bar ─────────────────────────────── */
@@ -2229,4 +2235,27 @@ html[data-theme='light'] .premium-pill { color: #a66a00; border-color: rgba(166,
 @media (max-width: 420px) {
   .header-actions { gap: 5px; }
   .header-actions .top-invite { display: none; }
+}
+@media (min-width: 421px) and (max-width: 940px) {
+  .header-actions .top-invite { width: auto; padding: 0 12px; }
+  .header-actions .invite-label { display: inline; font-size: 13px; }
+}
+
+
+/* ── Big desktop screens: use the space ──────────────────────────────── */
+@media (min-width: 1200px) {
+  .shell { padding: 28px 40px 96px; }
+  .hero h1 { font-size: 54px; max-width: 18ch; }
+  .hero .lede { font-size: 18px; max-width: 64ch; }
+  p.lede { max-width: 80ch; }
+  .home-hero h1 { font-size: 32px; }
+  .players-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .store-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .store-grid-cards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
+@media (min-width: 1500px) {
+  .game-center-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 941px) {
+  .chat-app { height: calc(100vh - 190px); min-height: 520px; }
 }
