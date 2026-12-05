@@ -2,7 +2,7 @@ import SiteHeader from '../components/SiteHeader';
 import { useState, useRef, useCallback } from 'react';
 import { getSession } from '../lib/session';
 import { isOwner } from '../lib/owner';
-import { getPlayersDirectory, getPlayersVisibility } from '../lib/redis';
+import { getPlayersDirectory, getPlayersVisibility, sanitizePlayersDirectoryRows } from '../lib/redis';
 import { useLanguage } from '../lib/i18n';
 
 // First paint only ever renders this many cards server-side. Everything past
@@ -24,7 +24,7 @@ export async function getServerSideProps({ req }) {
     props: {
       user: session.user,
       owner: isOwner(session),
-      initialPlayers: directory.rows,
+      initialPlayers: sanitizePlayersDirectoryRows(directory.rows, visibility),
       initialTotal: directory.total,
       visibility,
     },
@@ -88,6 +88,9 @@ function VisibilitySettings({ visibility, setVisibility, t }) {
       if (!res.ok) throw new Error(data.error || t.playersSettingsSaveFailed);
       setVisibility(data.visibility);
       setStatus({ type: 'ok', text: t.playersSettingsSaved });
+      // Re-fetch server-filtered rows so newly hidden fields are removed from
+      // the browser payload, and newly enabled fields are fetched afresh.
+      window.location.reload();
     } catch (err) {
       setVisibility(visibility);
       setStatus({ type: 'error', text: err.message });
@@ -212,7 +215,7 @@ export default function Players({ user, owner, initialPlayers, initialTotal, vis
         ) : (
           <div className="players-grid">
             {players.map((player, i) => (
-              <PlayerCard key={player.userId} player={player} visibility={visibility} t={t} index={i} />
+              <PlayerCard key={player.publicId || player.userId} player={player} visibility={visibility} t={t} index={i} />
             ))}
           </div>
         )}

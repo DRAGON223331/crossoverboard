@@ -1,11 +1,12 @@
 import { getSession } from '../../lib/session';
-import { getPlayersDirectory, getPlayersVisibility } from '../../lib/redis';
+import { getPlayersDirectory, getPlayersVisibility, sanitizePlayersDirectoryRows } from '../../lib/redis';
 
 // Backs the /players page's initial load, its "load more" button and its
 // search box. Kept as one small, cheap endpoint (see getPlayersDirectory's
 // in-memory cache in lib/redis.js) so typing in the search box or paging
 // through a large player base never has to re-render the whole page.
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
 
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
       getPlayersDirectory({ limit, offset, q }),
       getPlayersVisibility(),
     ]);
-    return res.status(200).json({ ...directory, visibility });
+    return res.status(200).json({ ...directory, rows: sanitizePlayersDirectoryRows(directory.rows, visibility), visibility });
   } catch (err) {
     return res.status(502).json({ error: err.message });
   }

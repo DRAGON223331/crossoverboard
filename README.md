@@ -1,24 +1,23 @@
 # Crossover Dashboard (standalone, Vercel-ready)
 
-A separate web app — not part of the bot's own process — that lets a server
+A separate web app deployed on **Vercel** — not part of the bot's process — that lets a server
 admin log in with Discord and change the bot's per-guild settings (prefix,
 game room channel, language, cross-server play) from a form instead of
 typing `!settings` in Discord.
 
 It talks to Discord only over REST (login, guild list, channel rename) and
-to the **same Upstash Redis database the bot itself uses** — so it never
-needs a live gateway connection and can run as short-lived serverless
-functions on Vercel.
+to the **same Upstash Redis database the bot itself uses**. The bot must run
+on a separate always-on host (for example, your bot host/Pella); do not run the
+Discord Gateway process on Vercel. The dashboard is designed for Vercel's
+short-lived serverless functions and does not need a local persistent disk.
 
 ## How it stays in sync with the bot
 
-The bot (running separately, e.g. on Pella) only used to read these
-settings once at startup. It has been updated (see `handlers/remoteStore.js`
+The bot (running separately, e.g. on Pella) loads these values at startup. It has been updated (see `handlers/remoteStore.js`
 → `startAutoRefresh`, used by `handlers/prefix.js`, `handlers/language.js`,
-`handlers/gameRoom.js`, and `handlers/onlineMode.js`) to re-read **all
-four** settings from Redis every 10 seconds, so a change saved here — prefix,
+`handlers/gameRoom.js`, and `handlers/onlineMode.js`) to re-read settings, scores, Premium, friends and profile cosmetics from Redis every 15 seconds by default, so a change saved here — prefix,
 language, game room, or cross-server play — shows up in the running bot
-within 10 seconds, no bot restart needed.
+within about 15 seconds by default, no bot restart needed. Set `CROSSOVER_REMOTE_REFRESH_MS` on the bot to tune the interval (minimum 15 seconds).
 
 ## One-time setup
 
@@ -53,14 +52,24 @@ bot never reads.
    | `DISCORD_CLIENT_ID` | from step 1 |
    | `DISCORD_CLIENT_SECRET` | from step 1 |
    | `DISCORD_BOT_TOKEN` | the bot's own token (same as the bot's `DISCORD_TOKEN`) |
-   | `DASHBOARD_BASE_URL` | `https://<your-vercel-domain>` (no trailing slash) |
+   | `DASHBOARD_BASE_URL` | `https://<your-vercel-domain>` (no trailing slash; HTTPS required on Vercel) |
    | `SESSION_SECRET` | any long random string — generate with `openssl rand -hex 32` |
    | `UPSTASH_REDIS_REST_URL` | from step 2 |
    | `UPSTASH_REDIS_REST_TOKEN` | from step 2 |
+   | `UPSTASH_REDIS_REST_URL_2` | optional backup database REST URL |
+   | `UPSTASH_REDIS_REST_TOKEN_2` | optional backup database REST token |
+   | `PLAYER_DIRECTORY_ID_SECRET` | recommended long random secret for one-way public player keys (falls back to `SESSION_SECRET`) |
+   | `OWNER_DISCORD_ID` | optional; defaults to the bot owner ID configured in the code |
 
 4. Deploy. Copy the `https://....vercel.app` domain Vercel gives you into
    `DASHBOARD_BASE_URL` (redeploy if you added it after the first deploy)
    and into the Discord Developer Portal redirect from step 1.
+
+For production, use the stable Vercel domain or your custom domain. Discord only
+redirects to callback URLs registered in the Developer Portal; a random Preview
+deployment URL will not be able to complete OAuth unless that exact callback URL is
+registered and `DASHBOARD_BASE_URL` is set to that same origin for the Preview
+environment.
 
 ### 4. Bot permissions
 
@@ -92,7 +101,7 @@ server (or is removed with `!premium remove`) loses access immediately.
   `!premium players`.
 
 **Bot side:** `handlers/premium.js` and `handlers/gameTheme.js` now poll Redis
-every 10 s (like prefix/language do), so dashboard edits reach the running bot
+every 15 s (like prefix/language do), so dashboard edits reach the running bot
 without a restart. Deploy the updated bot too, or the bot will only see the
 changes after its next restart.
 
@@ -110,16 +119,11 @@ Discord Developer Portal.
 
 ## What this does NOT do (by design)
 
-- It cannot create a brand-new game-room channel or run `!chcreate` — only
-  point the bot at an **existing** text channel (`!chset`) and optionally
-  rename it (`!chname`). Creating channels from here can be added later if
-  you want it.
+- It can recreate a game-room channel when the configured room is missing. The bot needs **Manage Channels** in the server. It will not create a duplicate when an existing room is healthy or merely has a permissions issue.
 - It only lists servers where you have **Manage Server** or **Administrator**
   permission and the bot is already a member — it can't add the bot to a
   new server (use the bot's own `!invite` command for that).
-- Login sessions last 7 days (matching Discord's own access-token lifetime)
-  with no refresh-token flow yet — after 7 days you'll need to sign in
-  again.
+- Login sessions last up to 7 days and are encrypted in an HttpOnly, SameSite cookie. Set a unique `SESSION_SECRET` (at least 32 random characters) and a separate `PLAYER_DIRECTORY_ID_SECRET`; never commit `.env.local` or paste real secrets into GitHub. There is no refresh-token flow yet; sign in again when the Discord access token expires.
 
 
 ## Add Crossover invite permissions
@@ -191,3 +195,18 @@ Files: `lib/chat.js`, `pages/api/chat/[action].js`, `pages/chat.js`,
 - **Tab title + sound**: `(3) Crossover` while there are unread messages, updated even from a background tab
   (`components/ChatNotifier.js`, one poller shared with the nav badge). The 🔔 button above the friends list turns on a
   soft two-note ping when the unread total increases; it is off by default and remembered in the browser.
+
+
+## Reliability and security notes
+
+- Mutating API routes validate the request Origin/Referer (including the exact Vercel Preview hostname) and apply an atomic per-user Redis rate limit. If Upstash cannot enforce the limit, mutations fail closed with HTTP 503 instead of bypassing the limit in one serverless instance.
+- Store purchases, loot-box openings, gifts, equips and owner inventory edits use atomic Redis Lua operations, so concurrent requests cannot spend the same balance twice.
+- The public player directory removes hidden fields before they are serialized to the browser; a hidden Discord ID is not sent as a React key. Visibility preferences are normalized to actual booleans before use.
+- Optional Redis backup variables ending in `_2` are supported by the dashboard and write pipelines are mirrored to configured databases. Keep the bot and dashboard configured with the same primary/backup pair.
+- The bot publishes `crossover:bot:heartbeat` every 20 seconds. The dashboard considers the process online only while the heartbeat is fresh (within 60 seconds).
+- The bot polls Redis changes every 15 seconds by default. A shorter interval increases Upstash command usage; tune `CROSSOVER_REMOTE_REFRESH_MS` intentionally.
+
+
+## Framework maintenance
+
+This repository still uses the original Next.js 14 / React 18 dependency lock. Next.js 14 is outside the current supported release lines. Upgrade this app to Next.js 16 and React 19.2 using the official version guide before treating this as a fully production-hardened deployment; this dependency upgrade was not applied in this patch because the package registry was unreachable in the build environment, so a matching lockfile and successful Vercel build could not be verified. The Pages Router used by this app remains supported.

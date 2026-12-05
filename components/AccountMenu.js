@@ -45,7 +45,7 @@ export default function AccountMenu({ user }) {
             <button className={theme === 'dark' ? 'selected' : ''} onClick={() => changeTheme('dark')}>🌙 {t.themeDark}</button>
             <button className={theme === 'light' ? 'selected' : ''} onClick={() => changeTheme('light')}>☀️ {t.themeLight}</button>
           </div>
-          <Link href="/api/auth/logout" className="account-signout">↪ {t.signOut}</Link>
+          <form method="post" action="/api/auth/logout"><button type="submit" className="account-signout">↪ {t.signOut}</button></form>
         </div>
       )}
     </div>

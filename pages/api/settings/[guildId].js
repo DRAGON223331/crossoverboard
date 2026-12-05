@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { protectMutation } from '../../../lib/security';
 import {
   userCanManageGuild,
   fetchGuildTextChannels,
@@ -13,6 +14,7 @@ import { getGuildSettings, setGuildValue, resetGuildValue, KEYS } from '../../..
 // prefix saved here is guaranteed to also be accepted there.
 const MAX_PREFIX_LENGTH = 5;
 function validatePrefix(candidate) {
+  if (typeof candidate !== 'string') return 'The prefix must be text.';
   if (!candidate) return 'The prefix can\u2019t be empty.';
   if (/\s/.test(candidate)) return 'The prefix can\u2019t contain spaces.';
   if (candidate.length > MAX_PREFIX_LENGTH) return `The prefix can be at most ${MAX_PREFIX_LENGTH} characters long.`;
@@ -21,10 +23,13 @@ function validatePrefix(candidate) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
 
   const { guildId } = req.query;
+  if (typeof guildId !== 'string' || !/^\d{17,20}$/.test(guildId)) return res.status(400).json({ error: 'Bad server id.' });
+  if (!(await protectMutation(req, res, session.user.id, `settings:${guildId}`, { limit: 30, windowSeconds: 60 }))) return;
 
   // Re-checked on every request (not trusted from the client) — this is the
   // one thing standing between "any logged-in user" and "only an admin of
@@ -98,12 +103,15 @@ export default async function handler(req, res) {
       }
 
       if (onlineEnabled !== undefined) {
-        await setGuildValue(KEYS.onlineMode, guildId, Boolean(onlineEnabled));
+        if (typeof onlineEnabled !== 'boolean') return res.status(400).json({ error: 'onlineEnabled must be true or false.' });
+        await setGuildValue(KEYS.onlineMode, guildId, onlineEnabled);
       }
 
       // Point the game room at a different existing channel (equivalent to
       // the bot's own !chset), optionally renaming it too (!chname).
       if (channelId) {
+        if (typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) return res.status(400).json({ error: 'Invalid channel id.' });
+        if (renameTo !== undefined && (typeof renameTo !== 'string' || renameTo.length < 1 || renameTo.length > 100)) return res.status(400).json({ error: 'Channel name must contain 1–100 characters.' });
         const channels = await fetchGuildTextChannels(guildId);
         const channel = channels.find((c) => c.id === channelId);
         if (!channel) return res.status(400).json({ error: 'That channel was not found in this server.' });

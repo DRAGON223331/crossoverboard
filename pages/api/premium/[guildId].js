@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { protectMutation } from '../../../lib/security';
 import { getUserGuildAccess } from '../../../lib/discord';
 import { isOwner } from '../../../lib/owner';
 import {
@@ -12,10 +13,12 @@ import {
 } from '../../../lib/premium';
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
 
   const { guildId } = req.query;
+  if (!(await protectMutation(req, res, session.user.id, `premium:${guildId}`, { limit: 20, windowSeconds: 60 }))) return;
   if (!/^\d{17,20}$/.test(String(guildId))) return res.status(400).json({ error: 'Bad server id.' });
 
   // Re-checked on every request, never trusted from the client.

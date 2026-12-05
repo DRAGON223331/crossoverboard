@@ -1,4 +1,5 @@
 import { getSession } from '../../lib/session';
+import { protectMutation } from '../../lib/security';
 import { getFriends, addFriend, removeFriend } from '../../lib/redis';
 import { withProfiles } from '../../lib/profiles';
 
@@ -18,9 +19,11 @@ function friendlyError(err) {
 // so a friend added here shows up to the bot — and in !inv's gift flow —
 // exactly like one added in Discord.
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   const userId = session.user.id;
+  if (!(await protectMutation(req, res, userId, 'friends', { limit: 20, windowSeconds: 60 }))) return;
 
   if (req.method === 'GET') {
     try {
@@ -37,7 +40,7 @@ export default async function handler(req, res) {
   }
 
   const { action, friendId } = req.body || {};
-  if (!friendId || typeof friendId !== 'string') return res.status(400).json({ error: 'Choose a player.' });
+  if (typeof friendId !== 'string' || !/^\d{17,20}$/.test(friendId)) return res.status(400).json({ error: 'Choose a valid player.' });
 
   try {
     if (action === 'add') {

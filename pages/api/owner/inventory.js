@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { protectMutation } from '../../../lib/security';
 import { isOwner } from '../../../lib/owner';
 import {
   getUserProfile,
@@ -26,13 +27,15 @@ function friendlyError(err) {
 // score record, just reached through a form instead of raw Redis access.
 // Owner-only — see isOwner() — since it can change anyone's balance/items.
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   if (!isOwner(session)) return res.status(403).json({ error: 'Owner only.' });
+  if (!(await protectMutation(req, res, session.user.id, 'owner-inventory', { limit: 30, windowSeconds: 60 }))) return;
 
   if (req.method === 'GET') {
     const userId = typeof req.query.userId === 'string' ? req.query.userId.trim() : '';
-    if (!userId) return res.status(400).json({ error: 'Missing userId.' });
+    if (!/^\d{17,20}$/.test(userId)) return res.status(400).json({ error: 'Enter a valid player ID.' });
     try {
       const [profile, inventory] = await Promise.all([getUserProfile(userId), getUserInventory(userId)]);
       if (!profile) return res.status(404).json({ error: "That player hasn't played Crossover yet." });
@@ -48,7 +51,7 @@ export default async function handler(req, res) {
   }
 
   const { userId, action, points, itemId, slot } = req.body || {};
-  if (!userId || typeof userId !== 'string') return res.status(400).json({ error: 'Missing userId.' });
+  if (typeof userId !== 'string' || !/^\d{17,20}$/.test(userId)) return res.status(400).json({ error: 'Enter a valid player ID.' });
 
   try {
     if (action === 'setPoints') {

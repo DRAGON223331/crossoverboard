@@ -2259,3 +2259,8 @@ html[data-theme='light'] .premium-pill { color: #a66a00; border-color: rgba(166,
 @media (min-width: 941px) {
   .chat-app { height: calc(100vh - 190px); min-height: 520px; }
 }
+
+/* POST sign-out controls */
+.account-signout{display:block;width:100%;border:0;background:transparent;color:var(--muted);font:inherit;text-align:left;cursor:pointer}
+.account-signout:hover,.account-signout-inline:hover{color:var(--accent)}
+.account-signout-inline{border:0;background:transparent;font:inherit;cursor:pointer;padding:0}

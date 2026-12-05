@@ -75,7 +75,7 @@ export default function GuildSettings({ user, guildId, guildName, initialSetting
           <LanguageSwitcher />
           <div className="user-chip">
             {user.username}
-            <a href="/api/auth/logout">{t.signOut}</a>
+            <form method="post" action="/api/auth/logout" style={{ display: 'inline' }}><button type="submit" className="account-signout-inline">{t.signOut}</button></form>
           </div>
         </div>
       </div>

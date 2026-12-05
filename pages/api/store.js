@@ -1,4 +1,5 @@
 import { getSession } from '../../lib/session';
+import { protectMutation } from '../../lib/security';
 import {
   getUserInventory,
   purchaseItem,
@@ -25,9 +26,11 @@ function friendlyError(err) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   const userId = session.user.id;
+  if (!(await protectMutation(req, res, userId, 'store', { limit: 15, windowSeconds: 60 }))) return;
 
   if (req.method === 'GET') {
     try {

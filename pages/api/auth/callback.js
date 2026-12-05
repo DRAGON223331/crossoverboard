@@ -1,5 +1,6 @@
+import crypto from 'crypto';
 import { exchangeCodeForToken, fetchCurrentUser } from '../../../lib/discord';
-import { createSessionCookie } from '../../../lib/session';
+import { createSessionCookie, secureCookieAttribute } from '../../../lib/session';
 
 function readCookie(req, name) {
   const header = req.headers.cookie;
@@ -9,22 +10,34 @@ function readCookie(req, name) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).end();
+  }
   const { code, state, error } = req.query;
 
   if (error) {
-    res.writeHead(302, { Location: `/?error=${encodeURIComponent(error)}` });
+    res.setHeader('Set-Cookie', `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookieAttribute()}`);
+    res.writeHead(302, { Location: `/?error=${encodeURIComponent(String(error).slice(0, 80))}` });
     return res.end();
   }
 
   const expectedState = readCookie(req, 'oauth_state');
-  if (!code || !state || state !== expectedState) {
+  const validState = typeof state === 'string' && /^[a-f0-9]{32}$/.test(state) && typeof expectedState === 'string' && /^[a-f0-9]{32}$/.test(expectedState) && crypto.timingSafeEqual(Buffer.from(state), Buffer.from(expectedState));
+  if (typeof code !== 'string' || !code || !validState) {
+    res.setHeader('Set-Cookie', `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookieAttribute()}`);
     res.writeHead(302, { Location: '/?error=invalid_state' });
     return res.end();
   }
 
   try {
     const token = await exchangeCodeForToken(code);
+    if (typeof token?.access_token !== 'string' || !token.access_token) throw new Error('Discord did not return an access token.');
     const user = await fetchCurrentUser(token.access_token);
+    if (!/^\d{17,20}$/.test(String(user?.id || '')) || typeof user?.username !== 'string') {
+      throw new Error('Discord returned an invalid user profile.');
+    }
 
     const cookie = await createSessionCookie({
       accessToken: token.access_token,
@@ -40,7 +53,7 @@ export default async function handler(req, res) {
       },
     });
 
-    res.setHeader('Set-Cookie', [cookie, 'oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0']);
+    res.setHeader('Set-Cookie', [cookie, `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookieAttribute()}`]);
     res.writeHead(302, { Location: '/servers' });
     res.end();
   } catch (err) {
@@ -48,6 +61,7 @@ export default async function handler(req, res) {
     // Surfaced directly instead of a generic redirect, so a misconfigured
     // env var or a Discord API error is visible without digging through
     // Vercel's Runtime Logs.
-    res.status(500).send(`Login could not complete: ${err.message}`);
+    res.setHeader('Set-Cookie', `oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureCookieAttribute()}`);
+    res.status(500).send('Login could not complete. Check the Vercel Function logs and environment variables, then try again.');
   }
 };

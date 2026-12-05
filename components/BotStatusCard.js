@@ -10,7 +10,7 @@ export default function BotStatusCard({ status }) {
       <strong>{online ? t.botOnline : t.botOffline}</strong>
       {status?.ping != null && <span className="bot-pill-item">{status.ping}ms</span>}
       {status?.uptime && <span className="bot-pill-item">{status.uptime}</span>}
-      <span className="bot-pill-item">{status?.version || 'v0.1'}</span>
+      <span className="bot-pill-item">{status?.version || 'unknown'}</span>
     </div>
   );
 }

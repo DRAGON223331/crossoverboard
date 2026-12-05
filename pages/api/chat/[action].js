@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { protectMutation } from '../../../lib/security';
 import {
   getInbox,
   getUnreadTotal,
@@ -29,6 +30,7 @@ export default async function handler(req, res) {
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   const user = session.user;
   const { action } = req.query;
+  if (!(await protectMutation(req, res, user.id, `chat:${String(action || 'unknown')}`, { limit: 60, windowSeconds: 60 }))) return;
 
   try {
     if (req.method === 'GET') {
@@ -46,17 +48,21 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const { friendId, text, clientId, replyTo, messageId, emoji } = req.body || {};
+      if (typeof friendId !== 'string' || !/^\d{17,20}$/.test(friendId)) return res.status(400).json({ error: 'Choose a valid friend.' });
       if (action === 'send') {
         const message = await sendMessage(user.id, friendId, text, clientId, replyTo);
         return res.status(200).json({ message });
       }
       if (action === 'edit') {
+        if (!Number.isSafeInteger(Number(messageId)) || Number(messageId) < 1) return res.status(400).json({ error: 'Invalid message id.' });
         return res.status(200).json({ message: await editMessage(user.id, friendId, messageId, text) });
       }
       if (action === 'delete') {
+        if (!Number.isSafeInteger(Number(messageId)) || Number(messageId) < 1) return res.status(400).json({ error: 'Invalid message id.' });
         return res.status(200).json({ message: await deleteMessage(user.id, friendId, messageId) });
       }
       if (action === 'react') {
+        if (!Number.isSafeInteger(Number(messageId)) || Number(messageId) < 1) return res.status(400).json({ error: 'Invalid message id.' });
         return res.status(200).json({ message: await reactToMessage(user.id, friendId, messageId, emoji) });
       }
       if (action === 'typing') {
