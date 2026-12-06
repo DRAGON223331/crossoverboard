@@ -209,10 +209,10 @@ Files: `lib/chat.js`, `pages/api/chat/[action].js`, `pages/chat.js`,
 
 ## Framework maintenance
 
-This repository still uses the original Next.js 14 / React 18 dependency lock. Next.js 14 is outside the current supported release lines. Upgrade this app to Next.js 16 and React 19.2 using the official version guide before treating this as a fully production-hardened deployment; this dependency upgrade was not applied in this patch because the package registry was unreachable in the build environment, so a matching lockfile and successful Vercel build could not be verified. The Pages Router used by this app remains supported.
+The dashboard now pins Next.js 16.5.0 and React / React DOM 19.3.1. The previous lockfile targeted Next.js 14 / React 18 and has been removed so it cannot conflict with package.json. Run `npm install` in this directory to generate a matching lockfile, then commit it and use `npm ci` in CI. The Pages Router remains in use. The patch environment could not reach the npm registry, so the lockfile regeneration and production build must be verified in a connected environment; see `DEPENDENCY-UPDATE.md`.
 
 ## Crossover Platform Update
 
-The dashboard now includes Ranked leaderboards, host-managed single-elimination tournaments, Clubs, Community Events, Seasons and reward claims, Live Operations, Analytics, owner Moderation/Reports, shareable Crossover ID profiles, and private transaction history. Sensitive player fields are filtered server-side before serialization. Economic actions in the dashboard are performed through Redis Lua transactions; the per-user ledger is bounded to the latest 100 entries and is shown at `/transactions`.
+The dashboard includes Ranked leaderboards, host-managed single-elimination tournaments, Clubs, Community Events, Seasons and reward claims, Live Operations, Analytics, owner Moderation/Reports, shareable Crossover ID profiles, private transaction history, Crossover Arena, Crossover Social, Crossover Community and Crossover Core 2.0. Sensitive player fields are filtered server-side before serialization. Economic actions in the dashboard are performed through Redis Lua transactions; the per-user ledger is bounded to the latest 100 entries and is shown at `/transactions`.
 
-See `VERCEL_DEPLOYMENT.md` for the deployment model and Primary/Backup semantics. The combined bundle includes `PLATFORM-UPDATE.md` and `DEPLOYMENT-CHECKLIST.md` with supported scope and release limitations.
+See `VERCEL_DEPLOYMENT.md` for the deployment model and Primary/Backup semantics. The combined bundle includes the top-level release notes and deployment checklist with the Arena, Social, Community and Core 2.0 scope and release limitations.

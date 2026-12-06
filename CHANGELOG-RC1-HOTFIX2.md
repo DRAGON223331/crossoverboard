@@ -2,6 +2,22 @@
 
 ## Changes
 
+### Crossover Arena
+- Added adaptive Ranked matchmaking with a progressively widening MMR range and stale queue expiry.
+- Added the automated tournament referee flow: participant result submission, opponent confirmation, dispute and organizer resolution. The tournament creator or authorized server manager can resolve local disputes; global disputes remain owner-only. Confirmed results use the existing one-time bracket award logic.
+- Added server wars with manager acceptance and matching inverse score submissions before completion.
+
+### Crossover Social
+- Added a public activity feed, private parties with mutual-friend invite checks, public/private player showcase fields, and persistent notifications with read states.
+
+### Crossover Community
+- Added server achievements, per-session event check-in, weekly/monthly recurring event sessions, and an explainable 0–100 community/operations health score with a visible 40/30/20/10 factor breakdown based on live bot heartbeat and authenticated Redis health.
+
+### Crossover Core 2.0
+- Added versioned, idempotent Core data migrations, rolling 24-hour anti-fraud risk signals, owner-only Redis diagnostics/metrics, and SHA-256 verified backup/restore with a pre-restore safety snapshot. Ranked queue data is excluded from backups to avoid reviving stale matches.
+- Updated dashboard framework pins to Next.js 16.5.0 and React/React DOM 19.3.1. The old incompatible dashboard lockfile is omitted; run `npm install` in the dashboard directory to generate a matching lockfile before CI deployment.
+- New page and API labels, dynamic activity/notification text and error messages were added to the Arabic/English localization layer.
+
 - Expanded Arabic localization across bot replies, embeds, buttons, select menus, modal titles and text inputs, including fallback messages for blocked users, expired Ranked invitations, Mafia night phase and the default season title.
 - Expanded and regression-tested website Arabic localization across pages, components, API/server errors and dynamic event/status labels.
 - Kept usernames, player-entered names/descriptions, Discord command syntax, IDs and technical values as user data rather than automatically translating them. Product/brand names such as Crossover and technical labels such as MMR remain recognizable.
@@ -17,10 +33,9 @@
 
 ## Validation
 
-- Bot automated tests: 16/16 passed.
-- Dashboard automated tests: 29/29 passed.
-- Bot JavaScript syntax: 55 files checked, no syntax errors.
-- Dashboard JS/JSX syntax: 72 files parsed, zero parse diagnostics.
+- Bot automated tests: 18/18 passed.
+- Dashboard automated tests: 34/34 passed.
+- Bot JavaScript syntax and ranked matchmaking tests passed. Dashboard server modules and API syntax checks passed; all dashboard localization coverage tests passed.
 - Production Next.js build and live Discord/Upstash/Vercel integration tests were not run in this environment. Complete these in Vercel Preview and a test Discord server before production rollout.
 
-See `LOCALIZATION-TOURNAMENTS-AND-EVENTS-AR.md` for detailed rules and deployment steps.
+A production Next.js build and live Discord/Upstash/Vercel integration tests were not available in this environment. Generate the upgraded dashboard lockfile with `npm install`, then validate a Vercel Preview and test server before production. See `LOCALIZATION-TOURNAMENTS-AND-EVENTS-AR.md` for detailed rules and deployment steps.

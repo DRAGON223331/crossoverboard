@@ -109,6 +109,7 @@ export default function Home({ user, profile, guilds, botStatus, owner }) {
           <a href="/admin/live" className="server-card"><div className="guild-fallback">🛰️</div><div className="name">{tx('Live Operations')}</div><span className="manage-tag">{tx('Open')} →</span></a>
           <a href="/admin/analytics" className="server-card"><div className="guild-fallback">📊</div><div className="name">{tx('Analytics')}</div><span className="manage-tag">{tx('Open')} →</span></a>
           <a href="/admin/moderation" className="server-card"><div className="guild-fallback">🛡️</div><div className="name">{tx('Moderation')}</div><span className="manage-tag">{tx('Open')} →</span></a>
+          <a href="/admin/core" className="server-card"><div className="guild-fallback">🧱</div><div className="name">{tx('Crossover Core 2.0')}</div><span className="manage-tag">{tx('Open')} →</span></a>
         </div>
       </section>}
 

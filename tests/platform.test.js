@@ -103,6 +103,32 @@ test('events transition to completed in read models after their start time', () 
   assert.equal(event.status, 'completed');
 });
 
+
+test('recurring events expose each scheduled check-in independently and stay upcoming until the final session', () => {
+  const start = Date.UTC(2026, 0, 31, 18, 0, 0);
+  const viewerId = '12345678901234567';
+  const [event] = eventRows({ weekly: {
+    id: 'weekly', scope: 'guild', guildId: '11111111111111111', status: 'upcoming', startsAt: start,
+    recurrence: { frequency: 'weekly', count: 3 }, attendees: { [viewerId]: { username: 'Player' } },
+    checkedIn: { [String(start)]: { [viewerId]: { at: start + 10 } } },
+  } }, start + 8 * 24 * 60 * 60 * 1000, viewerId, { visibleGuildIds: ['11111111111111111'] });
+  assert.equal(event.status, 'upcoming');
+  assert.equal(event.occurrences.length, 3);
+  assert.equal(event.occurrences[0].checkedInByYou, true);
+  assert.equal(event.occurrences[1].checkedInByYou, false);
+  assert.equal(event.occurrences[0].checkedInCount, 1);
+  assert.equal(JSON.stringify(event).includes(viewerId), false);
+});
+
+test('monthly recurring events clamp the date to the last day of shorter months', () => {
+  const start = Date.UTC(2026, 0, 31, 18, 0, 0);
+  const [event] = eventRows({ monthly: {
+    id: 'monthly', status: 'upcoming', startsAt: start, recurrence: { frequency: 'monthly', count: 3 }, attendees: {},
+  } }, 0);
+  const dates = event.occurrences.map((item) => new Date(item.at).toISOString().slice(0, 10));
+  assert.deepEqual(dates, ['2026-01-31', '2026-02-28', '2026-03-31']);
+});
+
 test('season reward catalog references real cosmetic items', () => {
   const rewards = defaultSeasonRewards();
   assert.ok(rewards.some((reward) => reward.track === 'free'));

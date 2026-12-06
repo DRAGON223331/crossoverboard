@@ -63,11 +63,11 @@ test('all root translation keys referenced by t.* exist in the Arabic catalog', 
 
 test('all literal server/API action errors have Arabic translations', () => {
   const keys = collectPlatformKeys();
-  const files = [path.join(root, 'lib/platform.js'), path.join(root, 'lib/discord.js'), path.join(root, 'pages/api/platform.js')];
+  const files = [path.join(root, 'lib/platform.js'), path.join(root, 'lib/discord.js'), path.join(root, 'lib/core.js'), path.join(root, 'pages/api/platform.js'), path.join(root, 'pages/api/experience.js')];
   const messages = new Set();
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
-    for (const pattern of [/message='([^']+)'/g, /throw new Error\('([^']+)'\)/g, /error: '([^']+)'/g]) {
+    for (const pattern of [/message='([^']+)'/g, /throw new Error\('([^']+)'\)/g, /error: '([^']+)'/g, /return fail\('[^']+',\s*'([^']+)'/g, /fail\(res,\s*\d+,\s*'([^']+)'/g]) {
       for (const match of source.matchAll(pattern)) messages.add(match[1]);
     }
   }

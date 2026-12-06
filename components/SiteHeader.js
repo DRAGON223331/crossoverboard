@@ -22,12 +22,15 @@ export default function SiteHeader({ user, active }) {
         { key: 'games', href: '/games', icon: '🎮', label: t.navGames },
         { key: 'ranked', href: '/ranked', icon: '🏅', label: tx('Ranked') },
         { key: 'tournaments', href: '/tournaments', icon: '🏆', label: tx('Tournaments') },
+        { key: 'arena', href: '/arena', icon: '⚔️', label: tx('Crossover Arena') },
         { key: 'servers', href: '/servers', icon: '🖥️', label: t.navServers },
       ],
     },
     {
       key: 'community', icon: '👥', label: t.navCommunity,
       children: [
+        { key: 'social', href: '/social', icon: '💬', label: tx('Crossover Social') },
+        { key: 'community-hub', href: '/community', icon: '🌐', label: tx('Crossover Community') },
         { key: 'players', href: '/players', icon: '🏆', label: t.navPlayers },
         { key: 'friends', href: '/friends', icon: '🤝', label: t.navFriends },
         { key: 'transactions', href: '/transactions', icon: '🧾', label: tx('Transactions') },

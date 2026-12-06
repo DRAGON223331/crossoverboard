@@ -59,7 +59,7 @@ For the standalone dashboard ZIP, use the project root (`./`).
 Build settings:
 
 - Framework: Next.js
-- Install: `npm ci`
+- Install: `npm install` until a matching dashboard lockfile is generated; then use `npm ci`
 - Build: `npm run build`
 - Node.js: 20.9 or newer (use a supported Node LTS line)
 
@@ -110,3 +110,12 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 - Local creation requires membership in the selected server and bot installation; Administrator permission is not required just to create. The API rechecks membership and mutual-server status.
 - Global tournaments and events are owner-only and have no weekly creation cooldown or creator quota. Technical field-size limits remain: tournaments 64 local / 250 global; events 250 local / 1000 global.
 - Tournament creator cannot join their own tournament. The champion receives 10 points once when the final result is recorded. Event attendance does not award tournament points. Tournament results are manually entered by the trusted host in this release.
+
+
+## Crossover Arena, Social, Community and Core 2.0
+
+- `/arena` provides adaptive Ranked matchmaking, verified tournament results with dispute resolution, and server wars that require matching score confirmation from both server managers.
+- `/social` provides public activity, private parties limited to mutual friends, public/private player showcase and persistent notifications.
+- `/community` provides server achievements, recurring event sessions, per-session check-in and a transparent community/operations health score (not Discord uptime).
+- `/admin/core` is owner-only and provides versioned migrations, Redis monitoring, anti-fraud signals, metrics and SHA-256 verified backup/restore with a safety snapshot before restore.
+- Dashboard pins Next.js 16.5.0 and React 19.3.1. The old dashboard lockfile was removed because it targeted Next.js 14 / React 18; run `npm install` inside the dashboard directory to generate the new lockfile before switching CI back to `npm ci`.

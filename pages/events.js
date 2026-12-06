@@ -56,6 +56,7 @@ export default function Events({ user, owner, events: initialEvents, guilds = []
   const [form, setForm] = useState({
     scope: 'guild', guildId: guilds[0]?.id || '', name: '', description: '',
     category: 'gaming', startsAt: '', maxAttendees: 50, location: 'Crossover Discord',
+    repeatFrequency: 'none', repeatCount: 4,
   });
   const [status, setStatus] = useState('');
   const [statusIsError, setStatusIsError] = useState(false);
@@ -123,10 +124,22 @@ export default function Events({ user, owner, events: initialEvents, guilds = []
     }
   }
 
+  async function checkIn(eventId, occurrenceAt) {
+    setBusy(true); setStatus(''); setStatusIsError(false);
+    try {
+      const response = await fetch('/api/experience', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'event.checkin', eventId, occurrenceAt }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not check in to this event.');
+      await refresh();
+      setStatus(tx('Your attendance was checked in.'));
+    } catch (error) { setStatus(tx(error.message)); setStatusIsError(true); }
+    finally { setBusy(false); }
+  }
+
   function create(event) {
     event.preventDefault();
     const startsAt = new Date(form.startsAt).getTime();
-    act({ ...form, startsAt, action: 'event.create' });
+    act({ ...form, startsAt, repeatCount: Number(form.repeatCount), action: 'event.create' });
   }
 
   const upcoming = events.filter((event) => event.status === 'upcoming');
@@ -170,7 +183,10 @@ export default function Events({ user, owner, events: initialEvents, guilds = []
             <label>{tx('Start time')}<input type="datetime-local" required value={form.startsAt} onChange={(event) => setForm({ ...form, startsAt: event.target.value })} /></label>
             <label>{tx('Maximum attendees')}<input type="number" min="2" max={form.scope === 'global' ? '1000' : '250'} value={form.maxAttendees} onChange={(event) => setForm({ ...form, maxAttendees: Number(event.target.value) })} /></label>
             <label>{tx('Location / room')}<input maxLength={100} value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} /></label>
+            <label>{tx('Recurring schedule')}<select value={form.repeatFrequency} onChange={(event) => setForm({ ...form, repeatFrequency: event.target.value })}><option value="none">{tx('One-time event')}</option><option value="weekly">{tx('Weekly')}</option><option value="monthly">{tx('Monthly')}</option></select></label>
+            {form.repeatFrequency !== 'none' && <label>{tx('Number of sessions')}<input type="number" min="2" max="12" value={form.repeatCount} onChange={(event) => setForm({ ...form, repeatCount: Number(event.target.value) })} /></label>}
           </div>
+          {form.repeatFrequency !== 'none' && <p className="hint">{tx('This creates a recurring series. Members RSVP once and can check in separately at each scheduled session.')}</p>}
           <button className="btn glow" disabled={busy || form.name.trim().length < 3 || (form.scope === 'guild' && localBlocked) || (form.scope === 'global' && !owner)}>{tx('Publish event')}</button>
         </form>
       </section>
@@ -187,7 +203,12 @@ export default function Events({ user, owner, events: initialEvents, guilds = []
             <h3>{event.name}</h3>
             <p className="lede">{event.description || tx('A Crossover community event.')}</p>
             <div className="event-details"><span>🗓️ {new Date(event.startsAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')}</span><span>📍 {event.location}</span></div>
+            {event.recurrence && <p className="hint">🔁 {tx(event.recurrence.frequency === 'weekly' ? 'Weekly' : 'Monthly')} · {event.recurrence.count} {tx('sessions')}</p>}
             <p className="hint">{tx('Hosted by ')}{event.createdByName || tx('Crossover player')}</p>
+            {attending && <div className="event-session-list">{(event.occurrences || [{ at: event.startsAt, checkedInByYou: event.checkedInByYou, checkedInCount: event.checkedInCount }]).map((session) => {
+              const now = Date.now(); const open = now >= session.at - 3600000 && now <= session.at + 14400000;
+              return <div className="event-session-row" key={`${event.id}-${session.at}`}><span>{new Date(session.at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')}</span><span className="hint">{session.checkedInCount || 0} {tx('checked in')}</span>{session.checkedInByYou ? <span className="status-pill online">{tx('Checked in')}</span> : <button className="btn secondary" type="button" disabled={busy || !open} onClick={() => checkIn(event.id, session.at)}>{tx('Check in')}</button>}</div>;
+            })}</div>}
             <div className="event-actions">
               <button className={attending ? 'btn secondary' : 'btn glow'} disabled={busy || (!attending && full)} onClick={() => act({ action: 'event.rsvp', id: event.id, mode: attending ? 'leave' : 'join' })}>{attending ? tx('Cancel RSVP') : full ? tx('Event full') : tx('Join event')}</button>
               {canManage && <button className="btn secondary" disabled={busy} onClick={() => { if (window.confirm(tx('Cancel this event?'))) act({ action: 'event.cancel', id: event.id }); }}>{tx('Cancel event')}</button>}
@@ -199,7 +220,7 @@ export default function Events({ user, owner, events: initialEvents, guilds = []
       {past.length > 0 && <section className="home-section"><div className="section-heading"><h2>{tx('Past & cancelled')}</h2><span className="section-count">{past.length}</span></div><div className="engine-grid">{past.slice(0, 12).map((event) => <article className="panel event-card event-past" key={event.id}><span className="event-category">{tx(event.status)}</span><h3>{event.name}</h3><p className="hint">{new Date(event.startsAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')} · {event.attendeeCount} {tx('registered')}</p></article>)}</div></section>}
 
       <style jsx>{`
-        .event-form{display:grid;gap:14px;max-width:900px}.event-form label{display:grid;gap:7px;font-weight:600}.event-form input,.event-form select,.event-form textarea{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit}.event-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.scope-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.scope-toggle button{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}.scope-toggle button.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:800}.scope-description{margin:8px 0 18px}.cooldown-ready{margin:0;color:var(--success,#22c55e)}.event-card{display:flex;flex-direction:column;gap:10px}.event-card h3{margin:0}.event-top,.event-details,.event-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.event-category{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:800}.event-scope{font-size:11px;color:var(--accent);font-weight:700}.event-count,.event-details{font-size:13px;color:var(--muted)}.event-actions{justify-content:flex-start;margin-top:auto}.event-past{opacity:.78}@media(max-width:640px){.event-form-grid{grid-template-columns:1fr}.event-actions{display:grid}.event-actions button{width:100%}}
+        .event-form{display:grid;gap:14px;max-width:900px}.event-form label{display:grid;gap:7px;font-weight:600}.event-form input,.event-form select,.event-form textarea{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit}.event-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.scope-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.scope-toggle button{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}.scope-toggle button.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:800}.scope-description{margin:8px 0 18px}.cooldown-ready{margin:0;color:var(--success,#22c55e)}.event-card{display:flex;flex-direction:column;gap:10px}.event-card h3{margin:0}.event-top,.event-details,.event-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.event-category{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:800}.event-scope{font-size:11px;color:var(--accent);font-weight:700}.event-count,.event-details{font-size:13px;color:var(--muted)}.event-actions{justify-content:flex-start;margin-top:auto}.event-session-list{display:grid;gap:7px}.event-session-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:1px solid var(--border);border-radius:9px;padding:8px;font-size:12px}.status-pill.online{color:#22c55e}.event-past{opacity:.78}@media(max-width:640px){.event-form-grid{grid-template-columns:1fr}.event-actions{display:grid}.event-actions button{width:100%}}
       `}</style>
     </div>
   );

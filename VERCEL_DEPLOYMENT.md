@@ -12,7 +12,7 @@
 - Root directory: this dashboard folder.
 - Node.js runtime: 20.9 or newer (Node 22 LTS is a suitable deployment choice).
 - Build command: `npm run build`.
-- Install command: `npm ci`.
+- Install command: `npm install` until a matching lockfile is generated after the framework upgrade; after running `npm install` locally, commit the generated lockfile and switch back to `npm ci`.
 
 Set these variables for the Production environment (and Preview too, only if you intend to test OAuth on Preview):
 
@@ -71,6 +71,17 @@ Do not deploy the bot's `index.js` as a Vercel Function. The Discord Gateway con
 4. Test a low-value store action using a test account; confirm points and inventory stay consistent in both dashboard and bot.
 5. Check Vercel Function logs for missing environment variables, OAuth callback errors, HTTP 429 rate limits, or HTTP 503 when Redis cannot enforce the shared rate limit.
 
-## Important framework maintenance note
+## Framework version and lockfile
 
-The supplied app currently pins Next.js 14.2.35 and React 18.3.1. Next.js 14 is outside the vendor's supported release lines. Upgrade to a supported Next.js release and matching React version, then run a clean install, test, and production build before treating the deployment as fully production-ready. The patch environment could not reach the npm registry, so dependencies were not upgraded and a Vercel production build was not verified. See the official [Next.js Support Policy](https://nextjs.org/support-policy) and [Version 16 Upgrade Guide](https://nextjs.org/docs/app/guides/upgrading/version-16).
+The dashboard package pins Next.js `16.5.0`, React `19.3.1` and React DOM `19.3.1`, with Node.js `20.9+`. The original lockfile targeted Next.js 14 / React 18 and would conflict with the upgraded `package.json`, so it has been removed rather than shipping a misleading lockfile.
+
+Run `npm install` in this directory once to create a matching `package-lock.json`. Commit that generated file, then use `npm ci` in CI/Vercel for reproducible deployments. The patch environment could not reach the npm registry, so it could not regenerate the lockfile or run `next build`; verify both in a connected environment before production. See the official [Next.js Support Policy](https://nextjs.org/support-policy) and [Version 16 Upgrade Guide](https://nextjs.org/docs/app/guides/upgrading/version-16).
+
+## Added platform modules
+
+- `/arena`: smart Ranked matching, tournament referee/appeals, and two-server score-confirmed wars.
+- `/social`: activity, mutual-friend parties, player showcase, and notification center.
+- `/community`: server achievements, recurring events and per-session check-in, plus an engagement/operations health score.
+- `/admin/core`: owner-only migrations, Redis monitoring, anti-fraud signals, metrics, and verified backup/recovery.
+
+The site and API messages for these modules are included in the Arabic/English language system. User-generated text, usernames and server names remain as entered rather than being machine-translated.
