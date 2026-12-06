@@ -1,6 +1,7 @@
 import { getSession } from '../../lib/session';
 import { protectMutation } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
+import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
 import { remoteGetJSON, publicPlayerId } from '../../lib/redis';
 import {
   KEYS, getPlatformSnapshot, createTournament, joinTournament, startTournament,
@@ -16,7 +17,21 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      const snapshot = await getPlatformSnapshot(session.user.id, { includeAdmin: isOwner(session) });
+      const [userGuilds, mutualGuilds] = await Promise.all([
+        fetchUserGuilds(session.accessToken),
+        fetchMutualGuilds(session.accessToken),
+      ]);
+      const owner = isOwner(session);
+      const snapshot = await getPlatformSnapshot(session.user.id, {
+        includeAdmin: owner,
+        isBotOwner: owner,
+        manageableGuildIds: mutualGuilds.filter((guild) => guild.canManage).map((guild) => String(guild.id)),
+        includeAllGuildTournaments: owner,
+        includeAllGuildEvents: owner,
+        visibleGuildIds: userGuilds.map((guild) => guild.id),
+        cooldownGuildIds: mutualGuilds.map((guild) => guild.id),
+        eventCooldownGuildIds: mutualGuilds.map((guild) => guild.id),
+      });
       return res.status(200).json(snapshot);
     } catch (err) {
       console.error('Platform snapshot failed:', err.message);
@@ -35,33 +50,76 @@ export default async function handler(req, res) {
   const user = { id: session.user.id, username: session.user.username };
   try {
     if (action === 'tournament.create') {
-      const result = await createTournament(body, user);
-      return res.status(201).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id)[0] });
+      const scope = body.scope === 'global' ? 'global' : 'guild';
+      let tournamentInput = { ...body, scope };
+      if (scope === 'global') {
+        if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover bot owner can create cross-server tournaments.' });
+      } else {
+        const guildId = String(body.guildId || '');
+        const mutualGuilds = await fetchMutualGuilds(session.accessToken);
+        const selectedGuild = mutualGuilds.find((guild) => String(guild.id) === guildId);
+        if (!selectedGuild) return res.status(403).json({ error: 'Choose a Discord server you belong to where Crossover is installed.' });
+        tournamentInput.guildId = selectedGuild.id;
+        tournamentInput.guildName = selectedGuild.name;
+      }
+      const result = await createTournament(tournamentInput, user);
+      const visibleIds = scope === 'guild' ? [result.tournament.guildId] : [];
+      return res.status(201).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id, { visibleGuildIds: visibleIds, includeAllGuildTournaments: true })[0], retryAt: null });
     }
     if (action === 'tournament.join') {
-      const result = await joinTournament(String(body.id || ''), user);
-      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id)[0] });
+      const id = String(body.id || '');
+      const tournaments = await remoteGetJSON(KEYS.tournaments, {});
+      const current = tournaments[id];
+      if (!current) return res.status(404).json({ error: 'Tournament not found.' });
+      if (current.scope === 'guild') {
+        const memberGuilds = await fetchUserGuilds(session.accessToken);
+        if (!memberGuilds.some((guild) => String(guild.id) === String(current.guildId))) {
+          return res.status(403).json({ error: 'This tournament is only open to members of its selected Discord server.' });
+        }
+      }
+      const result = await joinTournament(id, user);
+      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id, { visibleGuildIds: [result.tournament.guildId].filter(Boolean), includeAllGuildTournaments: true })[0] });
     }
     if (action === 'tournament.start') {
       const id = String(body.id || '');
       const tournaments = await remoteGetJSON(KEYS.tournaments, {});
       const current = tournaments[id];
       if (!current) return res.status(404).json({ error: 'Tournament not found.' });
-      if (!isOwner(session) && current.createdBy !== session.user.id) return res.status(403).json({ error: 'Only the tournament host or Crossover owner can start it.' });
+      if (current.scope === 'guild') {
+        if (!isOwner(session)) {
+          const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
+          const isCreator = String(current.createdBy) === String(session.user.id);
+          if (!access.inGuild || (!isCreator && !access.canManage && !access.isServerOwner)) {
+            return res.status(403).json({ error: 'Only the tournament creator or a server manager who is still in the selected server can start it.' });
+          }
+        }
+      } else if (!isOwner(session)) {
+        return res.status(403).json({ error: 'Only the Crossover bot owner can manage cross-server tournaments.' });
+      }
       const result = await startTournament(id);
-      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id)[0] });
+      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id, { visibleGuildIds: [result.tournament.guildId].filter(Boolean), includeAllGuildTournaments: true })[0] });
     }
     if (action === 'tournament.result') {
       const id = String(body.id || '');
       const tournaments = await remoteGetJSON(KEYS.tournaments, {});
       const current = tournaments[id];
       if (!current) return res.status(404).json({ error: 'Tournament not found.' });
-      if (!isOwner(session) && current.createdBy !== session.user.id) return res.status(403).json({ error: 'Only the tournament host or Crossover owner can submit results.' });
+      if (current.scope === 'guild') {
+        if (!isOwner(session)) {
+          const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
+          const isCreator = String(current.createdBy) === String(session.user.id);
+          if (!access.inGuild || (!isCreator && !access.canManage && !access.isServerOwner)) {
+            return res.status(403).json({ error: 'Only the tournament creator or a server manager who is still in the selected server can submit results.' });
+          }
+        }
+      } else if (!isOwner(session)) {
+        return res.status(403).json({ error: 'Only the Crossover bot owner can submit cross-server tournament results.' });
+      }
       const selectedPublicId = String(body.winnerId || '');
       const selected = (current.participants || []).find((participant) => publicPlayerId(participant.id) === selectedPublicId);
       if (!selected) return res.status(400).json({ error: 'Winner must be a registered tournament participant.' });
       const result = await recordTournamentResult(id, String(body.matchId || ''), String(selected.id));
-      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id)[0] });
+      return res.status(200).json({ tournament: tournamentRows({ [result.tournament.id]: result.tournament }, session.user.id, { visibleGuildIds: [result.tournament.guildId].filter(Boolean), includeAllGuildTournaments: true })[0], prizeAwarded: Boolean(result.tournament.prizeAwardedAt), prizePoints: Number(result.tournament.prizePoints || 0) });
     }
     if (action === 'club.create') {
       const result = await createClub(body, user);
@@ -72,21 +130,57 @@ export default async function handler(req, res) {
       return res.status(200).json({ club: clubRows({ [result.club.id]: result.club }, session.user.id)[0] });
     }
     if (action === 'event.create') {
-      const result = await createEvent(body, user);
-      return res.status(201).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id)[0] });
+      const scope = body.scope === 'global' ? 'global' : 'guild';
+      const eventInput = { ...body, scope };
+      if (scope === 'global') {
+        if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover bot owner can create global events.' });
+      } else {
+        const guildId = String(body.guildId || '');
+        const mutualGuilds = await fetchMutualGuilds(session.accessToken);
+        const selectedGuild = mutualGuilds.find((guild) => String(guild.id) === guildId);
+        if (!selectedGuild) return res.status(403).json({ error: 'Choose a Discord server you belong to where Crossover is installed.' });
+        eventInput.guildId = selectedGuild.id;
+        eventInput.guildName = selectedGuild.name;
+      }
+      const result = await createEvent(eventInput, user);
+      const visibleGuildIds = scope === 'guild' ? [result.event.guildId] : [];
+      return res.status(201).json({
+        event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id, { visibleGuildIds, includeAllGuildEvents: true })[0],
+        retryAt: null,
+      });
     }
     if (action === 'event.rsvp') {
-      const result = await respondToEvent(String(body.id || ''), user, String(body.mode || 'join'));
-      return res.status(200).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id)[0] });
+      const id = String(body.id || '');
+      const events = await remoteGetJSON(KEYS.events, {});
+      const current = events[id];
+      if (!current?.id) return res.status(404).json({ error: 'Event not found.' });
+      if (current.scope === 'guild') {
+        const memberGuilds = await fetchUserGuilds(session.accessToken);
+        if (!memberGuilds.some((guild) => String(guild.id) === String(current.guildId))) {
+          return res.status(403).json({ error: 'This event is only open to members of its selected Discord server.' });
+        }
+      }
+      const result = await respondToEvent(id, user, String(body.mode || 'join'));
+      return res.status(200).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id, { visibleGuildIds: [result.event.guildId].filter(Boolean), includeAllGuildEvents: true })[0] });
     }
     if (action === 'event.cancel') {
       const id = String(body.id || '');
       const events = await remoteGetJSON(KEYS.events, {});
       const current = events[id];
-      if (!current) return res.status(404).json({ error: 'Event not found.' });
-      if (!isOwner(session) && current.createdBy !== session.user.id) return res.status(403).json({ error: 'Only the event host or Crossover owner can cancel it.' });
+      if (!current?.id) return res.status(404).json({ error: 'Event not found.' });
+      if (!isOwner(session)) {
+        if (current.scope === 'guild') {
+          const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
+          const isCreator = String(current.createdBy) === String(session.user.id);
+          if (!access.inGuild || (!isCreator && !access.canManage && !access.isServerOwner)) {
+            return res.status(403).json({ error: 'Only the event host or a manager of the selected server can cancel this event.' });
+          }
+        } else if (String(current.createdBy) !== String(session.user.id)) {
+          return res.status(403).json({ error: 'Only the event host or Crossover owner can cancel it.' });
+        }
+      }
       const result = await cancelEvent(id, session.user.id);
-      return res.status(200).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id)[0] });
+      return res.status(200).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id, { visibleGuildIds: [result.event.guildId].filter(Boolean), includeAllGuildEvents: true })[0] });
     }
     if (action === 'season.create') {
       if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover owner can publish a season.' });
@@ -117,7 +211,7 @@ export default async function handler(req, res) {
     }
     return res.status(400).json({ error: 'Unknown platform action.' });
   } catch (err) {
-    const status = ({ ALREADY_JOINED: 409, FULL: 409, CLOSED: 409, NOT_FOUND: 404, BAD_STATUS: 409, NOT_ENOUGH_PLAYERS: 409, MATCH_RESOLVED: 409, INVALID_WINNER: 400, MATCH_NOT_FOUND: 404, NO_BRACKET: 409, ALREADY_MEMBER: 409, OWNER_CANNOT_LEAVE: 409, NOT_MEMBER: 409, TAG_TAKEN: 409, EVENT_CLOSED: 409, EVENT_FULL: 409, ALREADY_REGISTERED: 409, NOT_REGISTERED: 409, CREATOR_EVENT_LIMIT: 429, EVENT_CAPACITY: 503, NO_SEASON: 409, SEASON_CHANGED: 409, REWARD_NOT_FOUND: 404, REWARD_NOT_EARNED: 409, ALREADY_CLAIMED: 409, PREMIUM_REQUIRED: 403 })[err.code] || (err.message?.includes('must contain') || err.message?.includes('Choose') || err.message?.includes('event time') ? 400 : 502);
-    return res.status(status).json({ error: err.message || 'The operation failed.' });
+    const status = ({ ALREADY_JOINED: 409, HOST_CANNOT_JOIN: 403, GUILD_COOLDOWN: 429, GUILD_REQUIRED: 400, INVALID_SCORE_STORE: 503, FULL: 409, CLOSED: 409, NOT_FOUND: 404, BAD_STATUS: 409, NOT_ENOUGH_PLAYERS: 409, MATCH_RESOLVED: 409, INVALID_WINNER: 400, MATCH_NOT_FOUND: 404, NO_BRACKET: 409, ALREADY_MEMBER: 409, OWNER_CANNOT_LEAVE: 409, NOT_MEMBER: 409, TAG_TAKEN: 409, EVENT_CLOSED: 409, EVENT_FULL: 409, ALREADY_REGISTERED: 409, NOT_REGISTERED: 409, CREATOR_EVENT_LIMIT: 429, EVENT_CAPACITY: 503, NO_SEASON: 409, SEASON_CHANGED: 409, REWARD_NOT_FOUND: 404, REWARD_NOT_EARNED: 409, ALREADY_CLAIMED: 409, PREMIUM_REQUIRED: 403 })[err.code] || (err.message?.includes('must contain') || err.message?.includes('Choose') || err.message?.includes('event time') ? 400 : 502);
+    return res.status(status).json({ error: err.message || 'The operation failed.', ...(err.retryAt ? { retryAt: err.retryAt } : {}) });
   }
 }

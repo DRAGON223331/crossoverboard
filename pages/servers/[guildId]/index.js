@@ -236,8 +236,8 @@ export default function GuildSettings({ user, guildId, guildName, initialSetting
                 </p>
                 {roomHealth && roomHealth.status !== 'healthy' && (
                   <div className="health-perms">
-                    <span>View Channel {roomHealth.viewChannel ? '✓' : '✕'}</span>
-                    <span>Send Messages {roomHealth.sendMessages ? '✓' : '✕'}</span>
+                    <span>{t.permissionsViewChannel} {roomHealth.viewChannel ? '✓' : '✕'}</span>
+                    <span>{t.permissionsSendMessages} {roomHealth.sendMessages ? '✓' : '✕'}</span>
                   </div>
                 )}
                 <div className="health-actions">

@@ -115,7 +115,7 @@ function VisibilitySettings({ visibility, setVisibility, t }) {
           <p className="lede">{t.playersSettingsLede}</p>
 
           <div className="toggle-row players-locked-row">
-            <div><strong>{t.playersLevel} · Display Name</strong></div>
+            <div><strong>{t.playersLevel} · {t.playersDisplayName}</strong></div>
             <span className="hint no-top">{t.playersAlwaysOn}</span>
           </div>
 

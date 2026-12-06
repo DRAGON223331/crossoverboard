@@ -9,7 +9,7 @@ import AccountMenu from './AccountMenu';
 // One unified header: brand + primary navigation (5 sections instead of 10 tabs)
 // + quick actions. On phones the navigation becomes a bottom bar.
 export default function SiteHeader({ user, active }) {
-  const { t, lang, setLang } = useLanguage();
+  const { t, lang, setLang, tx } = useLanguage();
   const router = useRouter();
   const [openKey, setOpenKey] = useState(null);
   const navRef = useRef(null);
@@ -20,8 +20,8 @@ export default function SiteHeader({ user, active }) {
       key: 'play', icon: '🎮', label: t.navPlay,
       children: [
         { key: 'games', href: '/games', icon: '🎮', label: t.navGames },
-        { key: 'ranked', href: '/ranked', icon: '🏅', label: 'Ranked' },
-        { key: 'tournaments', href: '/tournaments', icon: '🏆', label: 'Tournaments' },
+        { key: 'ranked', href: '/ranked', icon: '🏅', label: tx('Ranked') },
+        { key: 'tournaments', href: '/tournaments', icon: '🏆', label: tx('Tournaments') },
         { key: 'servers', href: '/servers', icon: '🖥️', label: t.navServers },
       ],
     },
@@ -30,11 +30,11 @@ export default function SiteHeader({ user, active }) {
       children: [
         { key: 'players', href: '/players', icon: '🏆', label: t.navPlayers },
         { key: 'friends', href: '/friends', icon: '🤝', label: t.navFriends },
-        { key: 'transactions', href: '/transactions', icon: '🧾', label: 'Transactions' },
+        { key: 'transactions', href: '/transactions', icon: '🧾', label: tx('Transactions') },
         { key: 'chat', href: '/chat', icon: '💬', label: t.navChat },
-        { key: 'clubs', href: '/clubs', icon: '🛡️', label: 'Clubs' },
-        { key: 'events', href: '/events', icon: '📅', label: 'Events' },
-        { key: 'seasons', href: '/seasons', icon: '🌟', label: 'Seasons' },
+        { key: 'clubs', href: '/clubs', icon: '🛡️', label: tx('Clubs') },
+        { key: 'events', href: '/events', icon: '📅', label: tx('Events') },
+        { key: 'seasons', href: '/seasons', icon: '🌟', label: tx('Seasons') },
       ],
     },
     { key: 'store', href: '/store', icon: '🛍️', label: t.navStore },
@@ -64,7 +64,7 @@ export default function SiteHeader({ user, active }) {
         Crossover <span className="brand-suffix">{t.brandSuffix}</span>
       </Link>
 
-      <nav className="main-nav" ref={navRef} aria-label="Primary">
+      <nav className="main-nav" ref={navRef} aria-label={tx('Primary navigation')}>
         {items.map((item) => {
           if (!item.children) {
             return (

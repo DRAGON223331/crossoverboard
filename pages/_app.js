@@ -4,6 +4,29 @@ import Head from 'next/head';
 import { LanguageProvider, useLanguage } from '../lib/i18n';
 import { UnreadProvider } from '../components/ChatNotifier';
 
+function DocumentLanguage() {
+  const { lang, dir } = useLanguage();
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+  }, [lang, dir]);
+  return null;
+}
+
+function LocalizedMetadata() {
+  const { lang } = useLanguage();
+  const title = lang === 'ar' ? 'Crossover — لوحة تحكم بوت ديسكورد' : 'Crossover — Discord Bot Dashboard';
+  const description = lang === 'ar'
+    ? 'العب مع لاعبين من سيرفرات مختلفة، شارك في المسابقات والفعاليات، وتابع تقدمك من منصة Crossover.'
+    : 'Play with users across Discord servers, join tournaments and events, and track your progress on Crossover.';
+  return (
+    <Head>
+      <title>{title}</title>
+      <meta name="description" content={description} key="description" />
+    </Head>
+  );
+}
+
 function StartupOverlay({ onComplete }) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(true);
@@ -64,9 +87,8 @@ export default function App({ Component, pageProps }) {
 
   return (
     <LanguageProvider>
-      <Head>
-        <title>Crossover</title>
-      </Head>
+      <DocumentLanguage />
+      <LocalizedMetadata />
       <UnreadProvider>
         <StartupOverlay onComplete={completeStartup} />
         {siteVisible && <Component {...pageProps} />}

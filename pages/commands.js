@@ -22,7 +22,7 @@ function CommandCard({ cmd, title, desc }) {
 }
 
 export default function Commands({ user }) {
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
 
   return (
     <div className="shell">
@@ -42,15 +42,15 @@ export default function Commands({ user }) {
       </section>
 
       <section className="cmd-section fade-in-up d2">
-        <h2>Competitive & Seasonal</h2>
-        <p className="lede">New cross-server competition systems.</p>
+        <h2>{tx('Competitive & Seasonal')}</h2>
+        <p className="lede">{tx('New cross-server competition systems.')}</p>
         <div className="cmd-grid">
-          <CommandCard cmd="ranked xo" title="Ranked Tic Tac Toe" desc="Find a cross-server opponent near your MMR and earn or lose Ranked rating." />
-          <CommandCard cmd="ranked connect4" title="Ranked Connect 4" desc="Queue for a rated Connect 4 match against a player of similar skill." />
-          <CommandCard cmd="ranked profile" title="Ranked Profile" desc="View your MMR, rank tier, wins, losses, draws and peak rating." />
-          <CommandCard cmd="ranked leave" title="Leave Ranked Queue" desc="Cancel your active Ranked matchmaking search." />
-          <CommandCard cmd="season" title="Season Progress" desc="Check your active season level, earned XP, missions and reward track." />
-          <CommandCard cmd="reputation [@user]" title="Player Reputation" desc="View completed matches, recorded forfeits and reliability score." />
+          <CommandCard cmd="ranked xo" title={tx("Ranked Tic Tac Toe")} desc={tx("Find a cross-server opponent near your MMR and earn or lose Ranked rating.")} />
+          <CommandCard cmd="ranked connect4" title={tx("Ranked Connect 4")} desc={tx("Queue for a rated Connect 4 match against a player of similar skill.")} />
+          <CommandCard cmd="ranked profile" title={tx("Ranked Profile")} desc={tx("View your MMR, rank tier, wins, losses, draws and peak rating.")} />
+          <CommandCard cmd="ranked leave" title={tx("Leave Ranked Queue")} desc={tx("Cancel your active Ranked matchmaking search.")} />
+          <CommandCard cmd="season" title={tx("Season Progress")} desc={tx("Check your active season level, earned XP, missions and reward track.")} />
+          <CommandCard cmd="reputation [@user]" title={tx("Player Reputation")} desc={tx("View completed matches, recorded forfeits and reliability score.")} />
         </div>
       </section>
 

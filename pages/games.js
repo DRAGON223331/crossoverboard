@@ -30,7 +30,7 @@ const CATEGORIES = [
 ];
 
 export default function Games({ user }) {
-  const { t, lang } = useLanguage();
+  const { t, lang, tx } = useLanguage();
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState('');
@@ -92,11 +92,11 @@ export default function Games({ user }) {
           <article key={game.key} className={`game-center-card ${game.premium ? 'premium-game' : ''}`}>
             <div className="game-card-top">
               <div className="game-big-icon">{game.icon}</div>
-              {game.premium && <span className="game-premium-badge">💎 Premium</span>}
+              {game.premium && <span className="game-premium-badge">💎 {tx('Premium')}</span>}
             </div>
             <div className="game-card-copy">
               <h2>{isAr ? game.ar : game.name}</h2>
-              <p>{isAr ? `${game.description === 'Classic 1v1 X/O with your Crossover skins.' ? 'لعبة إكس أو كلاسيكية للاعبين مع أشكال Crossover.' : game.description}` : game.description}</p>
+              <p>{isAr ? tx(game.description) : game.description}</p>
             </div>
             <div className="game-card-meta">
               <span>👥 {game.players}</span>

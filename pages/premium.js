@@ -20,7 +20,7 @@ export async function getServerSideProps({ req }) {
 }
 
 export default function PersonalPremium({ user, overview }) {
-  const { lang } = useLanguage();
+  const { lang, tx } = useLanguage();
   const [ov, setOv] = useState(overview);
   const [card, setCard] = useState(overview.card);
   const [status, setStatus] = useState(null);
@@ -39,12 +39,12 @@ export default function PersonalPremium({ user, overview }) {
         body: JSON.stringify({ action, ...payload }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      if (!res.ok) throw new Error(tx(data.error || 'Something went wrong.'));
       setOv(data.overview);
       setCard(data.overview.card);
-      setStatus({ type: 'ok', text: 'Premium settings saved.' });
+      setStatus({ type: 'ok', text: tx('Premium settings saved.') });
     } catch (err) {
-      setStatus({ type: 'error', text: err.message });
+      setStatus({ type: 'error', text: tx(err.message) });
     } finally {
       setBusy(null);
     }
@@ -62,11 +62,11 @@ export default function PersonalPremium({ user, overview }) {
   async function handleBackground(file) {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setStatus({ type: 'error', text: 'Please choose an image.' });
+      setStatus({ type: 'error', text: tx('Please choose an image.') });
       return;
     }
     if (file.size > 350 * 1024) {
-      setStatus({ type: 'error', text: 'Background must be 350 KB or smaller.' });
+      setStatus({ type: 'error', text: tx('Background must be 350 KB or smaller.') });
       return;
     }
     const reader = new FileReader();
@@ -85,14 +85,14 @@ export default function PersonalPremium({ user, overview }) {
     <div className="shell">
       <SiteHeader user={user} active="premium" />
 
-      <a href="/profile" className="back-link fade-in-up">← Profile</a>
-      <h1 className="page-title fade-in-up d1">Personal Premium</h1>
-      <p className="lede fade-in-up d1">Your personal Premium settings. These apply only to your account.</p>
+      <a href="/profile" className="back-link fade-in-up">← {tx('Profile')}</a>
+      <h1 className="page-title fade-in-up d1">{tx('Personal Premium')}</h1>
+      <p className="lede fade-in-up d1">{tx('Your personal Premium settings. These apply only to your account.')}</p>
 
       <div className="premium-layout fade-in-up d2">
         <aside className="premium-sidebar">
-          <span className="tab active">💎 Personal Premium</span>
-          <a className="tab" href="/profile">👤 Profile</a>
+          <span className="tab active">💎 {tx('Personal Premium')}</span>
+          <a className="tab" href="/profile">👤 {tx('Profile')}</a>
         </aside>
 
         <main className="premium-content">
@@ -100,15 +100,15 @@ export default function PersonalPremium({ user, overview }) {
 
           <div className="panel prem-status">
             <div>
-              <div className="prem-kicker">💎 Personal Premium</div>
+              <div className="prem-kicker">💎 {tx('Personal Premium')}</div>
               <div className="prem-status-line">
-                {ov.status === 'active' && (ov.until ? `Active — expires ${fmtDate(ov.until, lang)}` : 'Active — permanent')}
-                {ov.status === 'expired' && `Your Premium expired ${fmtDate(ov.until, lang)}`}
-                {ov.status === 'none' && 'Personal Premium is not active on your account.'}
+                {ov.status === 'active' && (ov.until ? `${tx('Active — expires ')}${fmtDate(ov.until, lang)}` : tx('Active — permanent'))}
+                {ov.status === 'expired' && `${tx('Your Premium expired ')}${fmtDate(ov.until, lang)}`}
+                {ov.status === 'none' && tx('Personal Premium is not active on your account.')}
               </div>
             </div>
             <span className={`health-pill ${ov.status === 'active' ? 'healthy' : ov.status === 'expired' ? 'warning' : 'neutral'}`}>
-              {ov.status === 'active' ? 'ACTIVE' : ov.status === 'expired' ? 'EXPIRED' : 'LOCKED'}
+              {ov.status === 'active' ? tx('ACTIVE') : ov.status === 'expired' ? tx('EXPIRED') : tx('LOCKED')}
             </span>
           </div>
 
@@ -117,9 +117,9 @@ export default function PersonalPremium({ user, overview }) {
               <div className="prem-lock" role="status">
                 <div className="prem-lock-card">
                   <div className="prem-lock-icon">🔒</div>
-                  <strong>Personal Premium required</strong>
-                  <span>These settings unlock only when your own Premium is active.</span>
-                  <a className="btn glow" href="/api/invite">Get Premium</a>
+                  <strong>{tx('Personal Premium required')}</strong>
+                  <span>{tx('These settings unlock only when your own Premium is active.')}</span>
+                  <a className="btn glow" href="/api/invite">{tx('Get Premium')}</a>
                 </div>
               </div>
             )}
@@ -128,11 +128,11 @@ export default function PersonalPremium({ user, overview }) {
               <section className="panel prem-section personal-premium-card">
                 <div className="personal-card-head">
                   <div>
-                    <h2>🪪 Custom Profile Card</h2>
-                    <p className="prem-hint">Customize the card used by your profile. Your design stays saved if Premium expires.</p>
+                    <h2>🪪 {tx('Custom Profile Card')}</h2>
+                    <p className="prem-hint">{tx('Customize the card used by your profile. Your design stays saved if Premium expires.')}</p>
                   </div>
                   <span className={`health-pill ${card.enabled ? 'healthy' : 'neutral'}`}>
-                    {card.enabled ? 'ON' : 'OFF'}
+                    {card.enabled ? tx('ON') : tx('OFF')}
                   </span>
                 </div>
 
@@ -140,17 +140,17 @@ export default function PersonalPremium({ user, overview }) {
                   <div className="personal-card-avatar">{user.username.slice(0, 1).toUpperCase()}</div>
                   <div className="personal-card-copy">
                     <strong>{user.username}</strong>
-                    <span>{card.title || 'Crossover Player'}</span>
+                    <span>{card.title || tx('Crossover Player')}</span>
                   </div>
                   <div className="personal-card-badge">{card.badge ? badgeIcons[card.badge] : '💎'}</div>
                 </div>
 
                 <div className="field">
-                  <label>Card status</label>
+                  <label>{tx('Card status')}</label>
                   <div className="toggle-row">
                     <div>
-                      <strong>Use my custom card</strong>
-                      <div className="hint no-top">Turn it off to use your normal/store profile card. Your design remains saved.</div>
+                      <strong>{tx('Use my custom card')}</strong>
+                      <div className="hint no-top">{tx('Turn it off to use your normal/store profile card. Your design remains saved.')}</div>
                     </div>
                     <label className="switch">
                       <input type="checkbox" checked={Boolean(card.enabled)} onChange={(e) => setCard({ ...card, enabled: e.target.checked })} disabled={locked || !card.designed} />
@@ -160,60 +160,60 @@ export default function PersonalPremium({ user, overview }) {
                 </div>
 
                 <div className="field">
-                  <label>Accent color</label>
+                  <label>{tx('Accent color')}</label>
                   <div className="personal-color-grid">
                     {Object.entries(ov.presets).map(([key, color]) => (
                       <button key={key} type="button" className={`personal-color-chip ${card.color === color ? 'active' : ''}`} style={{ '--chip-color': color }} onClick={() => setCard({ ...card, color })} disabled={locked}>
-                        <span /> {key}
+                        <span /> {tx(key)}
                       </button>
                     ))}
                     <label className={`personal-color-chip custom ${card.color && !Object.values(ov.presets).includes(card.color) ? 'active' : ''}`} style={{ '--chip-color': card.color }}>
                       <input type="color" value={card.color || '#3DFF8A'} onChange={(e) => setCard({ ...card, color: e.target.value.toUpperCase() })} disabled={locked} />
-                      <span /> Custom
+                      <span /> {tx('Custom')}
                     </label>
                   </div>
                 </div>
 
                 <div className="field">
-                  <label>Badge</label>
+                  <label>{tx('Badge')}</label>
                   <div className="personal-badge-grid">
-                    <button type="button" className={`chip ${!card.badge ? 'active' : ''}`} onClick={() => setCard({ ...card, badge: null })} disabled={locked}>None</button>
+                    <button type="button" className={`chip ${!card.badge ? 'active' : ''}`} onClick={() => setCard({ ...card, badge: null })} disabled={locked}>{tx('None')}</button>
                     {ov.badges.map((badge) => (
                       <button key={badge} type="button" className={`chip ${card.badge === badge ? 'active' : ''}`} onClick={() => setCard({ ...card, badge })} disabled={locked}>
-                        {badgeIcons[badge]} {badge}
+                        {badgeIcons[badge]} {tx(badge)}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="field">
-                  <label htmlFor="personal-title">Title</label>
-                  <input id="personal-title" maxLength={24} value={card.title || ''} onChange={(e) => setCard({ ...card, title: e.target.value })} disabled={locked} placeholder="e.g. Chess Nerd" />
-                  <div className="hint">{(card.title || '').length}/24 characters</div>
+                  <label htmlFor="personal-title">{tx('Title')}</label>
+                  <input id="personal-title" maxLength={24} value={card.title || ''} onChange={(e) => setCard({ ...card, title: e.target.value })} disabled={locked} placeholder={tx('e.g. Chess Nerd')} />
+                  <div className="hint">{(card.title || '').length}/24 {tx('characters')}</div>
                 </div>
 
                 <div className="field">
-                  <label htmlFor="personal-bg">Background image</label>
+                  <label htmlFor="personal-bg">{tx('Background image')}</label>
                   <input id="personal-bg" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={locked || busy === 'save'} onChange={(e) => handleBackground(e.target.files?.[0])} />
-                  <div className="hint">PNG, JPG, WEBP or GIF — maximum 350 KB.</div>
+                  <div className="hint">{tx('PNG, JPG, WEBP or GIF — maximum 350 KB.')}</div>
                 </div>
 
                 <div className="prem-actions">
                   <button className="btn glow" type="button" disabled={locked || !dirty || busy === 'save'} onClick={save}>
-                    {busy === 'save' ? 'Saving…' : 'Save Premium settings'}
+                    {busy === 'save' ? tx('Saving…') : tx('Save Premium settings')}
                   </button>
                   <button className="btn secondary" type="button" disabled={locked || busy === 'reset'} onClick={() => call('reset')}>
-                    Reset custom card
+                    {tx('Reset custom card')}
                   </button>
                 </div>
               </section>
 
               <section className="panel prem-section">
-                <h2>📅 Daily Challenge</h2>
-                <p className="prem-hint">Personal Premium automatically gives you ×1.5 daily challenge points and a Streak Freeze ❄️. There is nothing to configure here.</p>
+                <h2>📅 {tx('Daily Challenge')}</h2>
+                <p className="prem-hint">{tx('Personal Premium automatically gives you ×1.5 daily challenge points and a Streak Freeze ❄️. There is nothing to configure here.')}</p>
                 <div className="premium-perk-grid">
-                  <div><span>×1.5</span><small>Daily points</small></div>
-                  <div><span>❄️</span><small>Streak Freeze</small></div>
+                  <div><span>×1.5</span><small>{tx('Daily points')}</small></div>
+                  <div><span>❄️</span><small>{tx('Streak Freeze')}</small></div>
                 </div>
               </section>
             </div>

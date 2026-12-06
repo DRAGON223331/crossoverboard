@@ -1,10 +1,10 @@
 import { useLanguage } from '../lib/i18n';
 
 export default function LanguageSwitcher() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
 
   return (
-    <div className="lang-switch" role="group" aria-label="Language / اللغة">
+    <div className="lang-switch" role="group" aria-label={t.switchLanguage}>
       <button
         type="button"
         className={lang === 'en' ? 'active' : ''}

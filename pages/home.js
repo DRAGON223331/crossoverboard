@@ -38,7 +38,7 @@ export async function getServerSideProps({ req }) {
 }
 
 export default function Home({ user, profile, guilds, botStatus, owner }) {
-  const { t } = useLanguage();
+  const { t, tx } = useLanguage();
   const engines = profile?.engines || [
     { key: 'xo', label: 'Tic Tac Toe', icon: '⭕❌', played: 0, wins: 0, completed: false },
     { key: 'connect4', label: 'Connect 4', icon: '🔴🟡', played: 0, wins: 0, completed: false },
@@ -104,11 +104,11 @@ export default function Home({ user, profile, guilds, botStatus, owner }) {
       </div>
 
       {owner && <section className="home-section fade-in-up d2">
-        <div className="section-heading"><div><h2>Crossover Owner Console</h2><p className="lede">Live operations, platform analytics and player-report review.</p></div><span className="section-count">OWNER</span></div>
+        <div className="section-heading"><div><h2>{tx('Crossover Owner Console')}</h2><p className="lede">{tx('Live operations, platform analytics and player-report review.')}</p></div><span className="section-count">{tx('OWNER')}</span></div>
         <div className="server-grid">
-          <a href="/admin/live" className="server-card"><div className="guild-fallback">🛰️</div><div className="name">Live Operations</div><span className="manage-tag">Open →</span></a>
-          <a href="/admin/analytics" className="server-card"><div className="guild-fallback">📊</div><div className="name">Analytics</div><span className="manage-tag">Open →</span></a>
-          <a href="/admin/moderation" className="server-card"><div className="guild-fallback">🛡️</div><div className="name">Moderation</div><span className="manage-tag">Open →</span></a>
+          <a href="/admin/live" className="server-card"><div className="guild-fallback">🛰️</div><div className="name">{tx('Live Operations')}</div><span className="manage-tag">{tx('Open')} →</span></a>
+          <a href="/admin/analytics" className="server-card"><div className="guild-fallback">📊</div><div className="name">{tx('Analytics')}</div><span className="manage-tag">{tx('Open')} →</span></a>
+          <a href="/admin/moderation" className="server-card"><div className="guild-fallback">🛡️</div><div className="name">{tx('Moderation')}</div><span className="manage-tag">{tx('Open')} →</span></a>
         </div>
       </section>}
 
@@ -125,7 +125,7 @@ export default function Home({ user, profile, guilds, botStatus, owner }) {
             <div key={engine.key} className={`engine-card ${engine.completed ? 'done' : 'todo'}`}>
               <div className="engine-icon">{engine.icon}</div>
               <div className="engine-body">
-                <div className="engine-name">{engine.label}</div>
+                <div className="engine-name">{tx(engine.label)}</div>
                 <div className="engine-meta">
                   {engine.completed ? `${t.homePlayed} · ${engine.played} · ${engine.wins} ${t.homeWins}` : t.homeNotPlayedTag}
                 </div>
