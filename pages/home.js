@@ -4,6 +4,7 @@ import { fetchManageableMutualGuilds, guildIconUrl, fetchBotStatus } from '../li
 import { getUserProfile } from '../lib/redis';
 import { useLanguage } from '../lib/i18n';
 import BotStatusCard from '../components/BotStatusCard';
+import { isOwner } from '../lib/owner';
 
 export async function getServerSideProps({ req }) {
   const session = await getSession(req);
@@ -30,12 +31,13 @@ export async function getServerSideProps({ req }) {
       user: session.user,
       profile,
       botStatus,
+      owner: isOwner(session),
       guilds: guilds.map((g) => ({ id: g.id, name: g.name, icon: guildIconUrl(g) })),
     },
   };
 }
 
-export default function Home({ user, profile, guilds, botStatus }) {
+export default function Home({ user, profile, guilds, botStatus, owner }) {
   const { t } = useLanguage();
   const engines = profile?.engines || [
     { key: 'xo', label: 'Tic Tac Toe', icon: '⭕❌', played: 0, wins: 0, completed: false },
@@ -100,6 +102,15 @@ export default function Home({ user, profile, guilds, botStatus }) {
         <div className="stat-box"><span className="stat-icon" aria-hidden="true">🔥</span><div className="stat-num">{profile?.best ?? 0}</div><div className="stat-label">{t.homeStreak}</div></div>
         <div className="stat-box"><span className="stat-icon" aria-hidden="true">🏅</span><div className="stat-num">{profile?.achievements?.length ?? 0}/4</div><div className="stat-label">{t.homeAchievements}</div></div>
       </div>
+
+      {owner && <section className="home-section fade-in-up d2">
+        <div className="section-heading"><div><h2>Crossover Owner Console</h2><p className="lede">Live operations, platform analytics and player-report review.</p></div><span className="section-count">OWNER</span></div>
+        <div className="server-grid">
+          <a href="/admin/live" className="server-card"><div className="guild-fallback">🛰️</div><div className="name">Live Operations</div><span className="manage-tag">Open →</span></a>
+          <a href="/admin/analytics" className="server-card"><div className="guild-fallback">📊</div><div className="name">Analytics</div><span className="manage-tag">Open →</span></a>
+          <a href="/admin/moderation" className="server-card"><div className="guild-fallback">🛡️</div><div className="name">Moderation</div><span className="manage-tag">Open →</span></a>
+        </div>
+      </section>}
 
       <section className="home-section fade-in-up d2">
         <div className="section-heading">

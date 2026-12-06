@@ -4,7 +4,7 @@
 
 - Deploy this `crossoverboard-main` folder as a standalone **Next.js project on Vercel**.
 - Run the Discord Gateway bot from `Crossover-Bot` on an always-on Node.js host. Do not run the Gateway process as a Vercel Function.
-- Both applications must use the same Upstash primary Redis REST URL/token and, if configured, the same backup URL/token.
+- Both applications must use the same Upstash primary Redis REST URL/token and, if configured, the same backup URL/token. The primary remains authoritative; the backup is a best-effort mirror, not automatic writable failover.
 
 ## Vercel project settings
 
@@ -56,6 +56,7 @@ On the always-on host that runs the bot:
 - Keep `DISCORD_TOKEN` set to the bot token.
 - Set the same `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` as Vercel.
 - If using a backup, set the matching `_2` pair on both applications.
+- Primary writes commit first and are then mirrored best-effort to the backup. When primary is unavailable, reads may be served from the backup, but all writes fail closed until primary returns. This avoids split-brain; it is not transparent high-availability failover. If you must promote the backup, stop both apps, reconcile/restore data deliberately, then update the primary variables on both apps together.
 - Set `ENABLE_LEGACY_DASHBOARD=false` (the standalone dashboard runs on Vercel).
 - Optional: `CROSSOVER_REMOTE_REFRESH_MS=15000` (minimum supported interval is 15 seconds).
 - Restart the bot after updating its environment variables.

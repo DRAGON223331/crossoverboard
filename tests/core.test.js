@@ -31,3 +31,46 @@ test('store catalog includes valid positive-price non-loot items and loot box se
   assert.ok(LOOT_BOX_COST > 0);
   assert.ok(PITY_THRESHOLD > 0);
 });
+
+const { tierFor, leaderboardRows, buildBracket } = require('../lib/platform');
+
+test('platform competitive helpers apply rank tiers and filter unplayed entries', () => {
+  assert.equal(tierFor(2200), 'Challenger');
+  const rows = leaderboardRows({ user: { xo: { rating: 1200, games: 3, wins: 2 } }, idle: { xo: { rating: 1800, games: 0 } } }, 'xo');
+  assert.deepEqual(rows.map((row) => row.userId), ['user']);
+});
+
+test('tournament bracket handles three entrants with one automatic bye', () => {
+  const [round] = buildBracket([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+  assert.equal(round.matches.length, 2);
+  assert.equal(round.matches.filter((match) => match.status === 'bye').length, 1);
+});
+
+
+test('public player IDs are stable opaque identifiers rather than Discord IDs', () => {
+  process.env.PLAYER_DIRECTORY_ID_SECRET = 'test-public-id-secret';
+  const { publicPlayerId } = require('../lib/redis');
+  const one = publicPlayerId('123456789012345678');
+  const two = publicPlayerId('123456789012345678');
+  const other = publicPlayerId('987654321098765432');
+  assert.equal(one, two);
+  assert.match(one, /^[a-f0-9]{24}$/);
+  assert.notEqual(one, '123456789012345678');
+  assert.notEqual(one, other);
+});
+
+test('transaction history merges purchases with bot match rewards and excludes raw opponent IDs', () => {
+  const { buildUserTransactionRows } = require('../lib/redis');
+  const rows = buildUserTransactionRows([
+    JSON.stringify({ id: 'tx-1', type: 'purchase', at: 200, amount: -50, itemId: 'cross' }),
+  ], [
+    { t: 300, g: 'xo', r: 'w', d: 35, o: 'Rival', oid: '123456789012345678' },
+  ], 10);
+  assert.equal(rows[0].type, 'match_reward');
+  assert.equal(rows[0].amount, 35);
+  assert.equal(rows[0].opponent, 'Rival');
+  assert.equal(Object.hasOwn(rows[0], 'oid'), false);
+  assert.equal(rows[1].type, 'purchase');
+  assert.equal(rows[1].amount, -50);
+  assert.equal(rows[1].itemName, getItem('cross').en);
+});

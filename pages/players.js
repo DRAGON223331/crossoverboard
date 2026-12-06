@@ -37,7 +37,7 @@ function initials(name) {
 
 function PlayerCard({ player, visibility, t, index }) {
   return (
-    <article className="player-card stagger-in" style={{ animationDelay: `${Math.min(index, 12) * 0.03}s` }}>
+    <a href={`/player/${player.publicId}`} className="player-card player-card-link stagger-in" style={{ animationDelay: `${Math.min(index, 12) * 0.03}s` }} aria-label={`View ${player.name}'s public Crossover profile`}>
       <div className="player-card-head">
         <div className="player-card-avatar">{initials(player.name)}</div>
         <div className="player-card-name">
@@ -54,7 +54,7 @@ function PlayerCard({ player, visibility, t, index }) {
         {visibility.streak && <span><b>{player.best}</b> {t.playersStreak}</span>}
         {visibility.achievements && <span><b>{player.achievementCount}</b> {t.playersAchievements}</span>}
       </div>
-    </article>
+    </a>
   );
 }
 
@@ -71,6 +71,10 @@ function VisibilitySettings({ visibility, setVisibility, t }) {
     { key: 'totalGames', label: t.playersFieldTotalGames },
     { key: 'streak', label: t.playersFieldStreak },
     { key: 'achievements', label: t.playersFieldAchievements },
+    { key: 'ranked', label: t.playersFieldRanked },
+    { key: 'season', label: t.playersFieldSeason },
+    { key: 'clubs', label: t.playersFieldClubs },
+    { key: 'reputation', label: t.playersFieldReputation },
   ];
 
   async function toggle(key, checked) {

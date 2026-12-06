@@ -20,6 +20,8 @@ export default function SiteHeader({ user, active }) {
       key: 'play', icon: '🎮', label: t.navPlay,
       children: [
         { key: 'games', href: '/games', icon: '🎮', label: t.navGames },
+        { key: 'ranked', href: '/ranked', icon: '🏅', label: 'Ranked' },
+        { key: 'tournaments', href: '/tournaments', icon: '🏆', label: 'Tournaments' },
         { key: 'servers', href: '/servers', icon: '🖥️', label: t.navServers },
       ],
     },
@@ -28,7 +30,11 @@ export default function SiteHeader({ user, active }) {
       children: [
         { key: 'players', href: '/players', icon: '🏆', label: t.navPlayers },
         { key: 'friends', href: '/friends', icon: '🤝', label: t.navFriends },
+        { key: 'transactions', href: '/transactions', icon: '🧾', label: 'Transactions' },
         { key: 'chat', href: '/chat', icon: '💬', label: t.navChat },
+        { key: 'clubs', href: '/clubs', icon: '🛡️', label: 'Clubs' },
+        { key: 'events', href: '/events', icon: '📅', label: 'Events' },
+        { key: 'seasons', href: '/seasons', icon: '🌟', label: 'Seasons' },
       ],
     },
     { key: 'store', href: '/store', icon: '🛍️', label: t.navStore },
@@ -88,7 +94,7 @@ export default function SiteHeader({ user, active }) {
                 <span className="nav-ico" aria-hidden="true">{item.icon}</span>
                 <span className="nav-label">{item.label}</span>
                 <span className="nav-caret" aria-hidden="true">▾</span>
-                {item.key === 'community' && active !== 'chat' && <ChatBadge />}
+                {user && item.key === 'community' && active !== 'chat' && <ChatBadge />}
               </button>
               {isOpen && (
                 <div className="nav-menu" role="menu">
@@ -103,7 +109,7 @@ export default function SiteHeader({ user, active }) {
                     >
                       <span aria-hidden="true">{c.icon}</span>
                       <span>{c.label}</span>
-                      {c.key === 'chat' && active !== 'chat' && <ChatBadge />}
+                      {user && c.key === 'chat' && active !== 'chat' && <ChatBadge />}
                     </Link>
                   ))}
                 </div>
@@ -121,7 +127,7 @@ export default function SiteHeader({ user, active }) {
         <Link href="/premium" className={`premium-pill${active === 'premium' ? ' active' : ''}`} title={t.navPremium}>
           <span aria-hidden="true">💎</span><span className="premium-label">{t.navPremium}</span>
         </Link>
-        <Notifications />
+        {user && <Notifications />}
         <button
           type="button"
           className="icon-btn lang-btn"
