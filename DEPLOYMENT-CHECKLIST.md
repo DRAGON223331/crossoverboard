@@ -100,6 +100,7 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 10. Test a controlled bot restart during an active XO/Connect 4 game in a test server only.
 11. Check Vercel Function logs for OAuth, Redis, CSRF, rate-limit and 5xx errors.
 12. Only after the test deployment passes, promote to Production.
+13. Open `/commands` in Arabic and English; verify the Battleship, Chess and Ranked Chess cards and check that the private challenge examples include Ships and Chess.
 
 ## 6. Arabic localization, tournaments and events
 

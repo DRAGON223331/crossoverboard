@@ -2,6 +2,13 @@
 
 ## Changes
 
+### Public Commands Catalogue
+- Updated the website `/commands` page in both Arabic and English to include `!ships` (Battleship) and `!chess` with their real setup, time-control and play descriptions.
+- Added `!ranked chess` to the Competitive & Seasonal command cards; Chess keeps a separate ELO/MMR and match history.
+- Updated the private-challenge examples to include `!play @friend ships` and `!play @friend chess`.
+- Corrected the game-room introduction: most games are 1v1, while Mafia and Musical Chairs are group games; Chess profile/history/help work outside the game room.
+- Added regression tests tying the website command cards to the bot's registered handlers, private-play routing and Ranked game registry.
+
 ### Crossover Arena
 - Added adaptive Ranked matchmaking with a progressively widening MMR range and stale queue expiry.
 - Added the automated tournament referee flow: participant result submission, opponent confirmation, dispute and organizer resolution. The tournament creator or authorized server manager can resolve local disputes; global disputes remain owner-only. Confirmed results use the existing one-time bracket award logic.
@@ -33,8 +40,10 @@
 
 ## Validation
 
+- Dashboard automated tests: 38/38 passed, including command catalog parity and Arabic localization coverage.
+
 - Bot automated tests: 18/18 passed.
-- Dashboard automated tests: 34/34 passed.
+- Dashboard automated tests: 38/38 passed.
 - Bot JavaScript syntax and ranked matchmaking tests passed. Dashboard server modules and API syntax checks passed; all dashboard localization coverage tests passed.
 - Production Next.js build and live Discord/Upstash/Vercel integration tests were not run in this environment. Complete these in Vercel Preview and a test Discord server before production rollout.
 

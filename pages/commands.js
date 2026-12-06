@@ -47,7 +47,8 @@ export default function Commands({ user }) {
         <div className="cmd-grid">
           <CommandCard cmd="ranked xo" title={tx("Ranked Tic Tac Toe")} desc={tx("Find a cross-server opponent near your MMR and earn or lose Ranked rating.")} />
           <CommandCard cmd="ranked connect4" title={tx("Ranked Connect 4")} desc={tx("Queue for a rated Connect 4 match against a player of similar skill.")} />
-          <CommandCard cmd="ranked profile" title={tx("Ranked Profile")} desc={tx("View your MMR, rank tier, wins, losses, draws and peak rating.")} />
+          <CommandCard cmd="ranked chess" title={tx("Ranked Chess")} desc={tx("Queue for a rated Chess match. Chess has its own separate ELO/MMR, rank and match history.")} />
+          <CommandCard cmd="ranked profile" title={tx("Ranked Profile")} desc={tx("View your MMR, rank tier, wins, losses, draws and peak rating for the selected game.")} />
           <CommandCard cmd="ranked leave" title={tx("Leave Ranked Queue")} desc={tx("Cancel your active Ranked matchmaking search.")} />
           <CommandCard cmd="season" title={tx("Season Progress")} desc={tx("Check your active season level, earned XP, missions and reward track.")} />
           <CommandCard cmd="reputation [@user]" title={tx("Player Reputation")} desc={tx("View completed matches, recorded forfeits and reliability score.")} />
