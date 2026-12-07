@@ -18,7 +18,7 @@ export default function OwnerLogin({ user }) {
   const router = useRouter();
   const { lang } = useLanguage();
   const ar = lang === 'ar';
-  const [username, setUsername] = useState('ent2am');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -58,7 +58,7 @@ export default function OwnerLogin({ user }) {
           <p>{text('Enter the private website credentials to continue to the Crossover control center.', 'أدخل بيانات الدخول الخاصة بالموقع للمتابعة إلى مركز التحكم في Crossover.')}</p>
           <form onSubmit={submit}>
             <label htmlFor="owner-username">{text('Username', 'اسم المستخدم')}</label>
-            <input id="owner-username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder={text('Enter username', 'اكتب اسم المستخدم')} required maxLength={80} />
+            <input id="owner-username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required maxLength={80} />
             <label htmlFor="owner-password">{text('Password', 'كلمة المرور')}</label>
             <div className="owner-password-wrap">
               <input id="owner-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={text('Enter password', 'اكتب كلمة المرور')} required maxLength={200} />

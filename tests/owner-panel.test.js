@@ -50,3 +50,13 @@ test('Owner menu opens a dedicated password login and owner pages/APIs enforce t
     assert.match(read(route), /getOwnerPanelSession\(req\)/, `${route} must require the owner login`);
   }
 });
+
+
+test('Owner login username field starts empty and has no example placeholder', () => {
+  const loginPage = read('pages/owner-login.js');
+  assert.match(loginPage, /const \[username, setUsername\] = useState\(''\)/);
+  const usernameField = loginPage.split('\n').find((line) => line.includes('<input id="owner-username"'));
+  assert.ok(usernameField, 'Username field must exist');
+  assert.doesNotMatch(usernameField, /placeholder=/i);
+  assert.doesNotMatch(usernameField, /defaultValue=/i);
+});
