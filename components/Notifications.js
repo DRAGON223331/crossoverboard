@@ -20,7 +20,7 @@ export default function Notifications() {
     if (recent.length >= 12) {
       hiddenAccessClicks.current = [];
       setOpen(false);
-      router.push('/owner-panel');
+      router.push('/owner-login');
       return;
     }
     hiddenAccessClicks.current = recent;
