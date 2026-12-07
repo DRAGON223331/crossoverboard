@@ -45,13 +45,13 @@ const fakeRedis = {
 
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
-  if (request === './redis' && parent?.filename?.includes(`${path.sep}dashboard${path.sep}Crossover-Dashboard-Vercel${path.sep}lib${path.sep}`)) return fakeRedis;
+  if (request === './redis' && parent?.filename === path.resolve(__dirname, '../lib/core.js')) return fakeRedis;
   return originalLoad.call(this, request, parent, isMain);
 };
 let core;
 try { core = require('../lib/core'); } finally { Module._load = originalLoad; }
 
-const manifest = require('../../../shared/backup-manifest.json');
+const manifest = require('../shared/backup-manifest.json');
 
  test('backup creation, SHA verification, restore and pre-restore safety backup work end-to-end against an isolated Redis simulator', async () => {
   store.clear();

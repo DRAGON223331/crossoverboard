@@ -2,14 +2,14 @@
 
 ## Architecture
 
-- Deploy this `crossoverboard-main` folder as a standalone **Next.js project on Vercel**.
+- Deploy this repository root as a standalone **Next.js project on Vercel**. The `shared/` folder must stay beside `pages/`, `lib/`, and `package.json`.
 - Run the Discord Gateway bot from `Crossover-Bot` on an always-on Node.js host. Do not run the Gateway process as a Vercel Function.
 - Both applications must use the same Upstash primary Redis REST URL/token and, if configured, the same backup URL/token. The primary remains authoritative; the backup is a best-effort mirror, not automatic writable failover.
 
 ## Vercel project settings
 
 - Framework preset: Next.js.
-- Root directory: this dashboard folder.
+- Root directory: `.` (repository root).
 - Node.js runtime: 20.9 or newer (Node 22 LTS is a suitable deployment choice).
 - Build command: `npm run build`.
 - Install command: `npm install` until a matching lockfile is generated after the framework upgrade; after running `npm install` locally, commit the generated lockfile and switch back to `npm ci`.

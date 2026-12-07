@@ -1,0 +1,1505 @@
+{
+  "version": 1,
+  "defaultPrefix": "!",
+  "categories": {
+    "games": {
+      "ar": "الألعاب",
+      "en": "Games"
+    },
+    "competitive": {
+      "ar": "التنافس والمواسم",
+      "en": "Competitive & Seasons"
+    },
+    "general": {
+      "ar": "الأوامر العامة",
+      "en": "General"
+    },
+    "server_admin": {
+      "ar": "إدارة السيرفر",
+      "en": "Server Administration"
+    },
+    "premium": {
+      "ar": "ميزات Premium",
+      "en": "Premium"
+    },
+    "owner": {
+      "ar": "إدارة السيرفرات وأوامر مالك البوت",
+      "en": "Server & Bot Owner Administration"
+    }
+  },
+  "commands": [
+    {
+      "id": "xo",
+      "command": "xo",
+      "aliases": [
+        "ttt",
+        "tic-tac-toe"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "xo [@player]",
+      "title": {
+        "ar": "إكس أو",
+        "en": "Tic Tac Toe"
+      },
+      "description": {
+        "ar": "ابدأ تحدي إكس أو ضد لاعب آخر.",
+        "en": "Start a Tic Tac Toe challenge against another player."
+      },
+      "privatePlay": true,
+      "ranked": true
+    },
+    {
+      "id": "connect4",
+      "command": "connect4",
+      "aliases": [
+        "c4"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "connect4 / c4 [@player]",
+      "title": {
+        "ar": "أربعة في صف",
+        "en": "Connect Four"
+      },
+      "description": {
+        "ar": "أسقط الأقراص في الأعمدة وكن أول من يصطف له أربعة أقراص.",
+        "en": "Drop discs into columns and be the first to connect four."
+      },
+      "privatePlay": true,
+      "ranked": true
+    },
+    {
+      "id": "ships",
+      "command": "ships",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "ships [@player]",
+      "title": {
+        "ar": "معركة السفن",
+        "en": "Battleship"
+      },
+      "description": {
+        "ar": "ابدأ تحدي معركة سفن، وجهّز أسطولك سرًا يدويًا أو عشوائيًا، ثم أغرق سفن خصمك على شبكة 10×10.",
+        "en": "Start a Battleship duel, deploy your fleet manually or randomly, and sink your opponent’s ships on a 10×10 grid."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "memory",
+      "command": "memory",
+      "aliases": [
+        "mem"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "memory / mem [@player]",
+      "title": {
+        "ar": "تحدي الذاكرة",
+        "en": "Memory Match"
+      },
+      "description": {
+        "ar": "ابدأ تحدي الذاكرة، واقلب البطاقات في أزواج واجمع أكبر عدد من التطابقات قبل خصمك.",
+        "en": "Start a Memory Match challenge, flip cards in pairs and collect the most matches before your opponent."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "chess",
+      "command": "chess",
+      "aliases": [
+        "♟️"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread",
+        "anywhere-for-profile"
+      ],
+      "visibility": "public",
+      "usage": "chess [@player] [blitz|rapid|10+5|untimed]",
+      "title": {
+        "ar": "الشطرنج",
+        "en": "Chess"
+      },
+      "description": {
+        "ar": "ابدأ مباراة شطرنج بالقواعد الكاملة، مع اختيار وقت اللعب وسجل النقلات وإمكانية عرض التعادل.",
+        "en": "Start a full-rule Chess match with optional Blitz or Rapid clocks, move history and draw offers."
+      },
+      "privatePlay": true,
+      "ranked": true
+    },
+    {
+      "id": "rps",
+      "command": "rps",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "rps [@player]",
+      "title": {
+        "ar": "حجر ورقة مقص",
+        "en": "Rock Paper Scissors"
+      },
+      "description": {
+        "ar": "تحدى لاعبًا في حجر ورقة مقص.",
+        "en": "Challenge a player to Rock Paper Scissors."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "fast",
+      "command": "fast",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "fast",
+      "title": {
+        "ar": "أسرع ضغطة",
+        "en": "Fastest Click"
+      },
+      "description": {
+        "ar": "كن أول من يكتب الكلمة المطلوبة بعد بدء الجولة.",
+        "en": "Be the first to type the revealed word after the round starts."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "flag",
+      "command": "flag",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "flag",
+      "title": {
+        "ar": "خمن العلم",
+        "en": "Guess the Flag"
+      },
+      "description": {
+        "ar": "خمن الدولة من علمها قبل خصمك.",
+        "en": "Guess the country from its flag before your opponent."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "trivia",
+      "command": "trivia",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "trivia",
+      "title": {
+        "ar": "تريفيا",
+        "en": "Trivia"
+      },
+      "description": {
+        "ar": "تنافس في أسئلة المعلومات العامة.",
+        "en": "Compete in general-knowledge questions."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "word",
+      "command": "word",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "word",
+      "title": {
+        "ar": "خمن الكلمة",
+        "en": "Guess the Word"
+      },
+      "description": {
+        "ar": "رتب الحروف وخمن الكلمة من التلميح.",
+        "en": "Unscramble the letters and guess the word from its hint."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "math",
+      "command": "math",
+      "aliases": [
+        "mathrace"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "math / mathrace",
+      "title": {
+        "ar": "سباق الرياضيات",
+        "en": "Math Race"
+      },
+      "description": {
+        "ar": "حل المسألة الحسابية قبل خصمك.",
+        "en": "Solve the math problem before your opponent."
+      },
+      "privatePlay": true
+    },
+    {
+      "id": "mafia",
+      "command": "mafia",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "mafia",
+      "title": {
+        "ar": "مافيا",
+        "en": "Mafia"
+      },
+      "description": {
+        "ar": "لعبة جماعية بأدوار سرية وتصويت لاكتشاف المافيا.",
+        "en": "A social deduction party game with secret roles and votes to find the Mafia."
+      }
+    },
+    {
+      "id": "chairs",
+      "command": "chairs",
+      "aliases": [
+        "charis"
+      ],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "chairs / charis",
+      "title": {
+        "ar": "الكراسي الموسيقية",
+        "en": "Musical Chairs"
+      },
+      "description": {
+        "ar": "تنافس في جولات كراسي جماعية، وآخر لاعب جالس يفوز.",
+        "en": "Compete in rounds of musical chairs; the last player seated wins."
+      }
+    },
+    {
+      "id": "ranked",
+      "command": "ranked",
+      "aliases": [],
+      "category": "competitive",
+      "access": "player",
+      "contexts": [
+        "game-room",
+        "ranked-room"
+      ],
+      "visibility": "public",
+      "usage": "ranked [xo|connect4|chess|profile|leave]",
+      "title": {
+        "ar": "المباريات المصنفة",
+        "en": "Ranked Matchmaking"
+      },
+      "description": {
+        "ar": "ابحث عن مباراة مصنفة في XO أو Connect Four أو الشطرنج؛ لكل لعبة تقييم ELO مستقل. اعرض ملفك المصنف أو غادر قائمة الانتظار.",
+        "en": "Queue for rated Tic Tac Toe, Connect Four or Chess; each game has its own ELO rating. View your ranked profile or leave the queue."
+      }
+    },
+    {
+      "id": "season",
+      "command": "season",
+      "aliases": [],
+      "category": "competitive",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "season",
+      "title": {
+        "ar": "الموسم",
+        "en": "Season"
+      },
+      "description": {
+        "ar": "اعرض مستوى الموسم والخبرة والمهام والتقدم.",
+        "en": "View your season level, XP, missions and progress."
+      }
+    },
+    {
+      "id": "reputation",
+      "command": "reputation",
+      "aliases": [
+        "rep"
+      ],
+      "category": "competitive",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "reputation [@player]",
+      "title": {
+        "ar": "سمعة اللاعب",
+        "en": "Player Reputation"
+      },
+      "description": {
+        "ar": "اعرض موثوقية اللاعب وسجل الانسحابات والمباريات المكتملة.",
+        "en": "View player reliability, forfeits and completed-match history."
+      }
+    },
+    {
+      "id": "replay",
+      "command": "replay",
+      "aliases": [
+        "rewatch"
+      ],
+      "category": "competitive",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "replay [match-number]",
+      "title": {
+        "ar": "إعادة المباراة",
+        "en": "Match Replay"
+      },
+      "description": {
+        "ar": "شاهد إعادة إحدى آخر 10 مباريات، نقلة بنقلة عند توفر سجل النقلات، أو راجع ملخص المباراة.",
+        "en": "Watch a replay of one of your last 10 matches; supported games play move by move, while other games show a recap."
+      }
+    },
+    {
+      "id": "help",
+      "command": "help",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "help",
+      "title": {
+        "ar": "المساعدة",
+        "en": "Help"
+      },
+      "description": {
+        "ar": "اعرض دليل أوامر Crossover والألعاب.",
+        "en": "Open the Crossover command and games guide."
+      }
+    },
+    {
+      "id": "ping",
+      "command": "ping",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "ping",
+      "title": {
+        "ar": "فحص الاتصال",
+        "en": "Ping"
+      },
+      "description": {
+        "ar": "اعرض حالة استجابة البوت وزمن الاتصال.",
+        "en": "Check bot responsiveness and latency."
+      }
+    },
+    {
+      "id": "invite",
+      "command": "invite",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "invite",
+      "title": {
+        "ar": "دعوة البوت",
+        "en": "Invite Bot"
+      },
+      "description": {
+        "ar": "احصل على رابط إضافة Crossover إلى سيرفر آخر.",
+        "en": "Get the link to add Crossover to another server."
+      }
+    },
+    {
+      "id": "support",
+      "command": "support",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "support",
+      "title": {
+        "ar": "سيرفر الدعم",
+        "en": "Support Server"
+      },
+      "description": {
+        "ar": "احصل على رابط سيرفر الدعم.",
+        "en": "Get the Crossover support server link."
+      }
+    },
+    {
+      "id": "daily",
+      "command": "daily",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "daily [answer]",
+      "title": {
+        "ar": "سؤال اليوم",
+        "en": "Daily Question"
+      },
+      "description": {
+        "ar": "أجب عن سؤال اليوم واكسب نقاطًا وحافظ على سلسلة نشاطك.",
+        "en": "Answer the daily question to earn points and build your streak."
+      }
+    },
+    {
+      "id": "profile",
+      "command": "profile",
+      "aliases": [
+        "rank"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "profile [@player]",
+      "title": {
+        "ar": "ملف اللاعب",
+        "en": "Player Profile"
+      },
+      "description": {
+        "ar": "اعرض النقاط وسجل الفوز والخسارة والإحصائيات.",
+        "en": "View points, win/loss record and statistics."
+      }
+    },
+    {
+      "id": "history",
+      "command": "history",
+      "aliases": [
+        "hist"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "history",
+      "title": {
+        "ar": "سجل المباريات",
+        "en": "Match History"
+      },
+      "description": {
+        "ar": "اعرض آخر مبارياتك ونتائجها والنقاط المكتسبة.",
+        "en": "View your recent matches, results and points earned."
+      }
+    },
+    {
+      "id": "top",
+      "command": "top",
+      "aliases": [
+        "leaderboard"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "top [global]",
+      "title": {
+        "ar": "لوحة الصدارة",
+        "en": "Leaderboard"
+      },
+      "description": {
+        "ar": "اعرض ترتيب اللاعبين في السيرفر أو عالميًا.",
+        "en": "View server or global player rankings."
+      }
+    },
+    {
+      "id": "store",
+      "command": "store",
+      "aliases": [
+        "shop"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "store",
+      "title": {
+        "ar": "المتجر",
+        "en": "Store"
+      },
+      "description": {
+        "ar": "اشترِ عناصر تجميلية وألقابًا بنقاط Crossover.",
+        "en": "Spend Crossover Points on cosmetic items and titles."
+      }
+    },
+    {
+      "id": "inventory",
+      "command": "inventory",
+      "aliases": [
+        "inv"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "inventory",
+      "title": {
+        "ar": "المقتنيات",
+        "en": "Inventory"
+      },
+      "description": {
+        "ar": "اعرض مقتنياتك وافتح إعدادات العناصر المجهزة.",
+        "en": "View your items and manage equipped cosmetics."
+      }
+    },
+    {
+      "id": "usettings",
+      "command": "usettings",
+      "aliases": [
+        "mysettings",
+        "اعداداتي"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "usettings",
+      "title": {
+        "ar": "إعدادات اللاعب",
+        "en": "Player Settings"
+      },
+      "description": {
+        "ar": "غيّر المظهر واللقب والعناصر المجهزة.",
+        "en": "Change your equipped appearance, title and items."
+      }
+    },
+    {
+      "id": "friend",
+      "command": "friend",
+      "aliases": [
+        "addfriend"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "friend @player",
+      "title": {
+        "ar": "إضافة صديق",
+        "en": "Add Friend"
+      },
+      "description": {
+        "ar": "أرسل طلب صداقة إلى لاعب آخر.",
+        "en": "Send a friend request to another player."
+      }
+    },
+    {
+      "id": "friends",
+      "command": "friends",
+      "aliases": [
+        "friendlist"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "friends",
+      "title": {
+        "ar": "قائمة الأصدقاء",
+        "en": "Friends List"
+      },
+      "description": {
+        "ar": "اعرض قائمة أصدقائك.",
+        "en": "View your friends list."
+      }
+    },
+    {
+      "id": "unfriend",
+      "command": "unfriend",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "unfriend @player",
+      "title": {
+        "ar": "إزالة صديق",
+        "en": "Unfriend"
+      },
+      "description": {
+        "ar": "أزل لاعبًا من قائمة أصدقائك.",
+        "en": "Remove a player from your friends list."
+      }
+    },
+    {
+      "id": "block",
+      "command": "block",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "block [@player]",
+      "title": {
+        "ar": "حظر لاعب",
+        "en": "Block Player"
+      },
+      "description": {
+        "ar": "امنع مطابقتك مع لاعب آخر.",
+        "en": "Prevent future matchmaking with a player."
+      }
+    },
+    {
+      "id": "unblock",
+      "command": "unblock",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "unblock @player",
+      "title": {
+        "ar": "إلغاء الحظر",
+        "en": "Unblock Player"
+      },
+      "description": {
+        "ar": "أزل لاعبًا من قائمة الحظر.",
+        "en": "Remove a player from your block list."
+      }
+    },
+    {
+      "id": "blocked",
+      "command": "blocked",
+      "aliases": [
+        "blocklist"
+      ],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere",
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "blocked",
+      "title": {
+        "ar": "قائمة الحظر",
+        "en": "Blocked Players"
+      },
+      "description": {
+        "ar": "اعرض قائمة اللاعبين المحظورين.",
+        "en": "View your blocked-player list."
+      }
+    },
+    {
+      "id": "report",
+      "command": "report",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "report [reason]",
+      "title": {
+        "ar": "الإبلاغ عن لاعب",
+        "en": "Report Player"
+      },
+      "description": {
+        "ar": "أرسل بلاغًا خاصًا عن مشكلة داخل مباراة.",
+        "en": "Submit a private report about an issue in a match."
+      }
+    },
+    {
+      "id": "play",
+      "command": "play",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "play @friend <game>",
+      "title": {
+        "ar": "تحدي صديق",
+        "en": "Challenge a Friend"
+      },
+      "description": {
+        "ar": "ابدأ تحديًا خاصًا مع صديق بدل إرسال تحدٍ عام.",
+        "en": "Start a private challenge with a friend instead of broadcasting."
+      }
+    },
+    {
+      "id": "stop",
+      "command": "stop",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "stop",
+      "title": {
+        "ar": "إلغاء التحدي",
+        "en": "Cancel Challenge"
+      },
+      "description": {
+        "ar": "ألغِ التحدي المفتوح الذي لم ينضم إليه لاعب بعد.",
+        "en": "Cancel your open challenge before someone joins."
+      }
+    },
+    {
+      "id": "mention",
+      "command": "mention",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "mention",
+      "title": {
+        "ar": "مناداة الخصم",
+        "en": "Mention Opponent"
+      },
+      "description": {
+        "ar": "نادِ خصمك داخل خيط المباراة وأرسل له رابط العودة.",
+        "en": "Ping your opponent in the match thread and send a return link."
+      }
+    },
+    {
+      "id": "add",
+      "command": "add",
+      "aliases": [],
+      "category": "general",
+      "access": "player",
+      "contexts": [
+        "game-thread"
+      ],
+      "visibility": "public",
+      "usage": "add",
+      "title": {
+        "ar": "إضافة الخصم",
+        "en": "Add Opponent"
+      },
+      "description": {
+        "ar": "أرسل اسم المستخدم إلى خصمك في رسالة خاصة لإضافتك.",
+        "en": "DM your username to your opponent so they can add you."
+      }
+    },
+    {
+      "id": "setlang",
+      "command": "setlang",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "setlang [ar|en]",
+      "title": {
+        "ar": "لغة البوت",
+        "en": "Bot Language"
+      },
+      "description": {
+        "ar": "غيّر لغة البوت لهذا السيرفر إلى العربية أو الإنجليزية.",
+        "en": "Set the bot language for this server to Arabic or English."
+      }
+    },
+    {
+      "id": "setprefix",
+      "command": "setprefix",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "setprefix <prefix>",
+      "title": {
+        "ar": "بادئة الأوامر",
+        "en": "Command Prefix"
+      },
+      "description": {
+        "ar": "غيّر بادئة أوامر البوت لهذا السيرفر.",
+        "en": "Change the bot command prefix for this server."
+      }
+    },
+    {
+      "id": "settings",
+      "command": "settings",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "settings",
+      "title": {
+        "ar": "إعدادات السيرفر",
+        "en": "Server Settings"
+      },
+      "description": {
+        "ar": "افتح لوحة إعداد اللغة وغرفة اللعب واللعب عبر السيرفرات.",
+        "en": "Open the panel for language, game room and cross-server play."
+      }
+    },
+    {
+      "id": "chname",
+      "command": "chname",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "chname <name>",
+      "title": {
+        "ar": "تسمية غرفة اللعب",
+        "en": "Game Room Name"
+      },
+      "description": {
+        "ar": "أعد تسمية غرفة الألعاب الخاصة بالسيرفر.",
+        "en": "Rename this server's game room."
+      }
+    },
+    {
+      "id": "chset",
+      "command": "chset",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "chset #channel",
+      "title": {
+        "ar": "تحديد غرفة اللعب",
+        "en": "Set Game Room"
+      },
+      "description": {
+        "ar": "حدد قناة موجودة لتكون غرفة الألعاب.",
+        "en": "Use an existing channel as the game room."
+      }
+    },
+    {
+      "id": "chcreate",
+      "command": "chcreate",
+      "aliases": [],
+      "category": "server_admin",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "chcreate",
+      "title": {
+        "ar": "إنشاء غرفة اللعب",
+        "en": "Create Game Room"
+      },
+      "description": {
+        "ar": "أعد إنشاء غرفة الألعاب إذا حُذفت.",
+        "en": "Recreate the game room if it was deleted."
+      }
+    },
+    {
+      "id": "botcustom",
+      "command": "botcustom",
+      "aliases": [
+        "custombot",
+        "brand",
+        "تخصيص"
+      ],
+      "category": "premium",
+      "access": "premium",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "botcustom",
+      "title": {
+        "ar": "تخصيص البوت",
+        "en": "Custom Bot Branding"
+      },
+      "description": {
+        "ar": "خصص اسم وصورة البوت من خلال مزايا Premium.",
+        "en": "Customize the bot name and avatar through Premium."
+      }
+    },
+    {
+      "id": "premium",
+      "command": "premium",
+      "aliases": [],
+      "category": "premium",
+      "access": "server_admin",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "ownerAccess": true,
+      "usage": "premium [add|remove|list|players]",
+      "title": {
+        "ar": "إدارة Premium",
+        "en": "Premium Management"
+      },
+      "description": {
+        "ar": "اعرض حالة Premium السيرفر وأدر صلاحيات الأعضاء.",
+        "en": "View server Premium status and manage member access."
+      },
+      "ownerDescription": {
+        "ar": "إدارة اشتراكات Premium للمستخدمين والسيرفرات عبر أوامر المالك.",
+        "en": "Manage user and server Premium subscriptions through owner tools."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "premium list [users|servers]",
+          "premium add user <ID> [duration]",
+          "premium add server <ID> [duration]",
+          "premium extend user <ID> <duration>",
+          "premium extend server <ID> <duration>",
+          "premium remove user <ID>",
+          "premium remove server <ID>",
+          "premium check user <ID>",
+          "premium check server <ID>",
+          "premium purge"
+        ],
+        "en": [
+          "premium list [users|servers]",
+          "premium add user <ID> [duration]",
+          "premium add server <ID> [duration]",
+          "premium extend user <ID> <duration>",
+          "premium extend server <ID> <duration>",
+          "premium remove user <ID>",
+          "premium remove server <ID>",
+          "premium check user <ID>",
+          "premium check server <ID>",
+          "premium purge"
+        ]
+      }
+    },
+    {
+      "id": "cardstyle",
+      "command": "cardstyle",
+      "aliases": [
+        "mycard",
+        "cardcustom"
+      ],
+      "category": "premium",
+      "access": "premium",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "cardstyle",
+      "title": {
+        "ar": "بطاقة اللاعب",
+        "en": "Player Card"
+      },
+      "description": {
+        "ar": "صمم بطاقة ملفك الشخصي بخلفية وشارة ولقب.",
+        "en": "Customize your profile card with a background, badge and title."
+      }
+    },
+    {
+      "id": "gametheme",
+      "command": "gametheme",
+      "aliases": [
+        "theme"
+      ],
+      "category": "premium",
+      "access": "premium",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "gametheme <game> <theme>",
+      "title": {
+        "ar": "ثيمات الألعاب",
+        "en": "Game Themes"
+      },
+      "description": {
+        "ar": "غيّر المظهر البصري لألعاب المجموعات.",
+        "en": "Change the visual theme of group games."
+      }
+    },
+    {
+      "id": "gamemod",
+      "command": "gamemod",
+      "aliases": [
+        "gmod"
+      ],
+      "category": "premium",
+      "access": "premium",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "public",
+      "usage": "gamemod <action>",
+      "title": {
+        "ar": "إدارة الألعاب",
+        "en": "Game Moderation"
+      },
+      "description": {
+        "ar": "أدر غرف الألعاب الجماعية وقفل الانضمام أو إيقاف الجولة.",
+        "en": "Moderate group-game lobbies, lock joining or pause rounds."
+      }
+    },
+    {
+      "id": "crossservs",
+      "command": "crossservs",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "crossservs",
+      "title": {
+        "ar": "قائمة السيرفرات",
+        "en": "Server Directory"
+      },
+      "description": {
+        "ar": "عرض السيرفرات التي يوجد بها البوت وأعداد أعضائها وروابط الدعوة.",
+        "en": "List servers the bot is in, member counts and invite links."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "crossservs"
+        ],
+        "en": [
+          "crossservs"
+        ]
+      }
+    },
+    {
+      "id": "servers",
+      "command": "servers",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "servers <name|ID>",
+      "title": {
+        "ar": "البحث عن سيرفر",
+        "en": "Find Server"
+      },
+      "description": {
+        "ar": "ابحث عن سيرفر بالاسم أو المعرّف أو معرّف مالكه.",
+        "en": "Search servers by name, server ID or owner ID."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "servers <name|server ID>"
+        ],
+        "en": [
+          "servers <name|server ID>"
+        ]
+      }
+    },
+    {
+      "id": "leave",
+      "command": "leave",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "leave <server ID>",
+      "title": {
+        "ar": "مغادرة سيرفر",
+        "en": "Leave Server"
+      },
+      "description": {
+        "ar": "اجعل البوت يغادر سيرفرًا محددًا.",
+        "en": "Make the bot leave a selected server."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "leave <server ID>"
+        ],
+        "en": [
+          "leave <server ID>"
+        ]
+      }
+    },
+    {
+      "id": "broadcast",
+      "command": "broadcast",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "broadcast <message>",
+      "title": {
+        "ar": "إعلان عام",
+        "en": "Global Broadcast"
+      },
+      "description": {
+        "ar": "أرسل إعلانًا إلى غرف الألعاب بعد المعاينة والتأكيد.",
+        "en": "Send an announcement to game rooms after preview and confirmation."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "broadcast <message>"
+        ],
+        "en": [
+          "broadcast <message>"
+        ]
+      }
+    },
+    {
+      "id": "blacklist",
+      "command": "blacklist",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "blacklist <add|remove|list>",
+      "title": {
+        "ar": "القائمة السوداء",
+        "en": "Blacklist"
+      },
+      "description": {
+        "ar": "إدارة حظر المستخدمين والسيرفرات من استخدام Crossover.",
+        "en": "Manage user and server blocks from Crossover."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "blacklist add user <user ID>",
+          "blacklist add server <server ID>",
+          "blacklist remove user <user ID>",
+          "blacklist remove server <server ID>",
+          "blacklist list"
+        ],
+        "en": [
+          "blacklist add user <user ID>",
+          "blacklist add server <server ID>",
+          "blacklist remove user <user ID>",
+          "blacklist remove server <server ID>",
+          "blacklist list"
+        ]
+      }
+    },
+    {
+      "id": "stats-owner",
+      "command": "stats",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "stats [days]",
+      "title": {
+        "ar": "إحصائيات البوت",
+        "en": "Bot Statistics"
+      },
+      "description": {
+        "ar": "اعرض استخدام الألعاب والسيرفرات خلال فترة محددة.",
+        "en": "View game and server activity over a selected period."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "stats [days]"
+        ],
+        "en": [
+          "stats [days]"
+        ]
+      }
+    },
+    {
+      "id": "addpoints",
+      "command": "addpoints",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "addpoints <@user|ID> <amount>",
+      "title": {
+        "ar": "إضافة نقاط",
+        "en": "Add Points"
+      },
+      "description": {
+        "ar": "أضف نقاط Crossover إلى لاعب.",
+        "en": "Grant Crossover Points to a player."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "addpoints <@user|ID> <amount>"
+        ],
+        "en": [
+          "addpoints <@user|ID> <amount>"
+        ]
+      }
+    },
+    {
+      "id": "removepoints",
+      "command": "removepoints",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "removepoints <@user|ID> <amount>",
+      "title": {
+        "ar": "خصم نقاط",
+        "en": "Remove Points"
+      },
+      "description": {
+        "ar": "اخصم نقاط Crossover من لاعب.",
+        "en": "Remove Crossover Points from a player."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "removepoints <@user|ID> <amount>"
+        ],
+        "en": [
+          "removepoints <@user|ID> <amount>"
+        ]
+      }
+    },
+    {
+      "id": "giveitem",
+      "command": "giveitem",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "giveitem <@user|ID> <item|all>",
+      "title": {
+        "ar": "منح مقتنيات",
+        "en": "Grant Items"
+      },
+      "description": {
+        "ar": "امنح لاعبًا عنصرًا أو جميع عناصر المتجر.",
+        "en": "Grant a player one item or every store item."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "giveitem <@user|ID> <item|all>"
+        ],
+        "en": [
+          "giveitem <@user|ID> <item|all>"
+        ]
+      }
+    },
+    {
+      "id": "getitem",
+      "command": "getitem",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "getitem <item|all>",
+      "title": {
+        "ar": "إضافة مقتنيات للمالك",
+        "en": "Get Owner Items"
+      },
+      "description": {
+        "ar": "أضف عناصر المتجر إلى حساب مالك البوت.",
+        "en": "Add store items to the bot owner's account."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "getitem <item|all>"
+        ],
+        "en": [
+          "getitem <item|all>"
+        ]
+      }
+    },
+    {
+      "id": "ownerhelp",
+      "command": "ownerhelp",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "usage": "ownerhelp",
+      "title": {
+        "ar": "مساعدة مالك البوت",
+        "en": "Owner Help"
+      },
+      "description": {
+        "ar": "اعرض دليل الأوامر الخاصة بمالك البوت فقط.",
+        "en": "Show the private bot-owner command guide."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "ownerhelp"
+        ],
+        "en": [
+          "ownerhelp"
+        ]
+      }
+    },
+    {
+      "id": "cardstyle-reset",
+      "command": "cardstyle",
+      "aliases": [],
+      "category": "owner",
+      "access": "bot_owner",
+      "contexts": [
+        "anywhere"
+      ],
+      "visibility": "owner",
+      "subcommand": true,
+      "usage": "cardstyle reset @user",
+      "title": {
+        "ar": "إعادة ضبط بطاقة لاعب",
+        "en": "Reset Player Card"
+      },
+      "description": {
+        "ar": "أعد بطاقة ملف لاعب إلى شكلها الافتراضي.",
+        "en": "Reset a player's custom profile card to default."
+      },
+      "ownerSyntax": {
+        "ar": [
+          "cardstyle reset @user"
+        ],
+        "en": [
+          "cardstyle reset @user"
+        ]
+      }
+    }
+  ],
+  "helpFeatures": [
+    {
+      "id": "dashboard",
+      "title": {
+        "ar": "🌐 لوحة التحكم",
+        "en": "🌐 Dashboard"
+      },
+      "description": {
+        "ar": "افتح لوحة التحكم لإدارة إعدادات السيرفر والملف الشخصي والمجتمع.",
+        "en": "Open the web dashboard to manage server settings, your profile and community features."
+      }
+    },
+    {
+      "id": "word-filter",
+      "title": {
+        "ar": "🚫 فلتر الكلمات",
+        "en": "🚫 Word filter"
+      },
+      "description": {
+        "ar": "يستخدم فلتر الكلمات قواعد AutoMod الخاصة بكل سيرفر لحجب الكلمات المخصصة في الرسائل المرحّلة.",
+        "en": "The word filter uses each server’s own AutoMod rules to block configured words from relayed messages."
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { getSession } from '../../../lib/session';
 import { isOwner } from '../../../lib/owner';
 import { protectMutation } from '../../../lib/security';
 import { getBotControlGlobal, setBotControlGlobal, appendBotControlAudit, getBotControlAudit, remoteGetJSON } from '../../../lib/redis';
-import botControlSchema from '../../../../../shared/botControl';
+import botControlSchema from '../../../shared/botControl';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');

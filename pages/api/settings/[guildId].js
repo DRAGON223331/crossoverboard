@@ -10,7 +10,7 @@ import {
   fetchGuildRoles,
 } from '../../../lib/discord';
 import { getGuildSettings, getBotControlGuild, setBotControlGuild, appendBotControlAudit, setGuildValue, resetGuildValue, KEYS } from '../../../lib/redis';
-import botControlSchema from '../../../../../shared/botControl';
+import botControlSchema from '../../../shared/botControl';
 
 // Mirrors the bot's own handlers/prefix.js validatePrefix() rules, so a
 // prefix saved here is guaranteed to also be accepted there.

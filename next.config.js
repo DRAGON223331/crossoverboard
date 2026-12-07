@@ -1,4 +1,3 @@
-const path = require('path');
 /** @type {import('next').NextConfig} */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -11,8 +10,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  outputFileTracingRoot: path.resolve(__dirname, '../..'),
-  experimental: { externalDir: true },
+  outputFileTracingRoot: __dirname,
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

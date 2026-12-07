@@ -4,7 +4,7 @@ import { isOwner } from '../../lib/owner';
 import { getBotControlGlobal, getBotControlAudit, remoteGetJSON } from '../../lib/redis';
 import SiteHeader from '../../components/SiteHeader';
 import { useLanguage } from '../../lib/i18n';
-import botControlSchema from '../../../../shared/botControl';
+import botControlSchema from '../../shared/botControl';
 
 export async function getServerSideProps({ req }) {
   const session = await getSession(req);

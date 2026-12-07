@@ -1,7 +1,7 @@
 import SiteHeader from '../components/SiteHeader';
 import { getSession } from '../lib/session';
 import { useLanguage } from '../lib/i18n';
-const commandRegistry = require('../../../shared/commandRegistry');
+const commandRegistry = require('../shared/commandRegistry');
 
 // Public page — no login required, so anyone can check what the bot can do
 // before (or without) signing in. If they're already logged in we still show

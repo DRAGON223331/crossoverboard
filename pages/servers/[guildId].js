@@ -3,7 +3,7 @@ import { getSession } from '../../lib/session';
 import { userCanManageGuild, fetchGuildTextChannels, fetchUserGuilds } from '../../lib/discord';
 import { getGuildSettings, getGuildStats, getGuildLeaderboard, getBotControlGuild } from '../../lib/redis';
 import { fetchGuildRoles } from '../../lib/discord';
-import botControlSchema from '../../../../shared/botControl';
+import botControlSchema from '../../shared/botControl';
 import { useLanguage } from '../../lib/i18n';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const schema = require('../../../shared/botControl');
+const schema = require('../shared/botControl');
 const root = path.join(__dirname, '..');
 
 function source(relativePath) {
@@ -22,7 +22,7 @@ test('owner control page consumes the shared bilingual command catalog and expos
 
 test('per-server settings expose individual command and game controls using the same schema', () => {
   const page = source('pages/servers/[guildId].js');
-  assert.match(page, /\.\.\/\.\.\/\.\.\/\.\.\/shared\/botControl/);
+  assert.match(page, /\.\.\/\.\.\/shared\/botControl/);
   assert.match(page, /MANAGEABLE_COMMAND_ENTRIES/);
   assert.match(page, /disabledCommands/);
   assert.match(page, /disabledGames/);
