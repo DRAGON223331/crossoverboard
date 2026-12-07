@@ -7,8 +7,10 @@ import {
   getGameRoomHealth,
   fetchGuildAutoModStatus,
   createGameRoom,
+  fetchGuildRoles,
 } from '../../../lib/discord';
-import { getGuildSettings, setGuildValue, resetGuildValue, KEYS } from '../../../lib/redis';
+import { getGuildSettings, getBotControlGuild, setBotControlGuild, appendBotControlAudit, setGuildValue, resetGuildValue, KEYS } from '../../../lib/redis';
+import botControlSchema from '../../../../../shared/botControl';
 
 // Mirrors the bot's own handlers/prefix.js validatePrefix() rules, so a
 // prefix saved here is guaranteed to also be accepted there.
@@ -18,7 +20,7 @@ function validatePrefix(candidate) {
   if (!candidate) return 'The prefix can\u2019t be empty.';
   if (/\s/.test(candidate)) return 'The prefix can\u2019t contain spaces.';
   if (candidate.length > MAX_PREFIX_LENGTH) return `The prefix can be at most ${MAX_PREFIX_LENGTH} characters long.`;
-  if (candidate.startsWith('@') || candidate.startsWith('#')) return 'The prefix can\u2019t start with @ or #.';
+  if (!botControlSchema.isValidPrefix(candidate)) return 'The prefix must use 1–5 visible characters, with no hidden characters or spaces, and cannot start with @ or #.';
   return null;
 }
 
@@ -39,7 +41,12 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     try {
-      const [settings, channels] = await Promise.all([getGuildSettings(guildId), fetchGuildTextChannels(guildId)]);
+      const [settings, channels, roles, control] = await Promise.all([
+        getGuildSettings(guildId),
+        fetchGuildTextChannels(guildId),
+        fetchGuildRoles(guildId),
+        getBotControlGuild(guildId),
+      ]);
       const [roomResult, automodResult] = await Promise.allSettled([
         getGameRoomHealth(guildId, settings),
         fetchGuildAutoModStatus(guildId),
@@ -47,6 +54,8 @@ export default async function handler(req, res) {
       return res.status(200).json({
         settings,
         channels,
+        roles: roles.filter((role) => role.id !== guildId && !role.managed).map((role) => ({ id: role.id, name: role.name, position: role.position })),
+        control,
         roomHealth:
           roomResult.status === 'fulfilled'
             ? roomResult.value
@@ -62,7 +71,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { action, prefix, language, onlineEnabled, channelId, renameTo } = req.body || {};
+    const { action, prefix, language, onlineEnabled, channelId, renameTo, rankedChannelId, control } = req.body || {};
     try {
       // Danger-zone resets intentionally remove only this guild's override.
       // The bot then falls back to the exact defaults used by its handlers.
@@ -124,13 +133,49 @@ export default async function handler(req, res) {
         await setGuildValue(KEYS.roomNames, guildId, { channelId, name: finalName });
       }
 
+      if (rankedChannelId !== undefined) {
+        if (rankedChannelId !== null && rankedChannelId !== '' && (typeof rankedChannelId !== 'string' || !/^\d{17,20}$/.test(rankedChannelId))) return res.status(400).json({ error: 'Invalid Ranked channel id.' });
+        const channels = await fetchGuildTextChannels(guildId);
+        if (!rankedChannelId) {
+          await resetGuildValue(KEYS.rankedRoomNames, guildId);
+        } else {
+          const channel = channels.find((item) => item.id === rankedChannelId);
+          if (!channel) return res.status(400).json({ error: 'The Ranked channel was not found in this server.' });
+          await setGuildValue(KEYS.rankedRoomNames, guildId, { channelId: channel.id, name: channel.name });
+        }
+      }
+
+      if (control !== undefined) {
+        const validation = botControlSchema.validateGuildControl(control);
+        if (!validation.valid) return res.status(400).json({ error: validation.error });
+        const [channels, roles] = await Promise.all([fetchGuildTextChannels(guildId), fetchGuildRoles(guildId)]);
+        if (validation.value.modLogChannelId && !channels.some((channel) => channel.id === validation.value.modLogChannelId)) {
+          return res.status(400).json({ error: 'The moderation log channel must belong to this server.' });
+        }
+        const validRoleIds = new Set(roles.filter((role) => role.id !== guildId && !role.managed).map((role) => String(role.id)));
+        if (validation.value.staffRoleIds.some((roleId) => !validRoleIds.has(roleId))) {
+          return res.status(400).json({ error: 'One or more selected staff roles do not belong to this server or cannot be assigned.' });
+        }
+        await setBotControlGuild(guildId, validation.value);
+        const changed = [];
+        if (validation.value.disabledGames.length) changed.push(`disabledGames:${validation.value.disabledGames.join(',')}`);
+        if (validation.value.disabledCommands.length) changed.push(`disabledCommands:${validation.value.disabledCommands.join(',')}`);
+        changed.push(`rankedEnabled:${validation.value.rankedEnabled}`);
+        changed.push(`modLogChannel:${validation.value.modLogChannelId || 'none'}`);
+        changed.push(`staffRoles:${validation.value.staffRoleIds.length}`);
+        try { await appendBotControlAudit({ actorId: session.user.id, scope: 'guild', guildId, changes: changed }); }
+        catch (auditError) { console.error('Guild control audit write failed after settings save:', auditError.message); }
+      }
+
       const settings = await getGuildSettings(guildId);
+      const savedControl = await getBotControlGuild(guildId);
       const [roomResult, automodResult] = await Promise.allSettled([
         getGameRoomHealth(guildId, settings),
         fetchGuildAutoModStatus(guildId),
       ]);
       return res.status(200).json({
         settings,
+        control: savedControl,
         roomHealth: roomResult.status === 'fulfilled' ? roomResult.value : null,
         automod: automodResult.status === 'fulfilled' ? automodResult.value : null,
       });

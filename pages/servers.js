@@ -29,7 +29,7 @@ export async function getServerSideProps({ req }) {
 }
 
 export default function Servers({ user, guilds, loadError, showOwnerLinks }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const avatarUrl32 = user?.avatarUrl || (user?.id ? avatarProxyUrl(user.id, user.avatar, 32) : null);
   const avatarUrl96 = user?.avatarUrl || (user?.id ? avatarProxyUrl(user.id, user.avatar, 96) : null);
 
@@ -75,9 +75,11 @@ export default function Servers({ user, guilds, loadError, showOwnerLinks }) {
       <p className="lede fade-in-up d2">{t.yourServersLede}</p>
 
       {showOwnerLinks && (
-        <p className="owner-link fade-in-up d2">
+        <div className="owner-link fade-in-up d2" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          <Link href="/admin/bot" prefetch>{'🎛️ '}{lang === 'ar' ? 'التحكم الكامل بالبوت' : 'Complete Bot Control'}</Link>
+          <Link href="/admin/live" prefetch>{'📡 '}{lang === 'ar' ? 'المراقبة المباشرة' : 'Live Operations'}</Link>
           <Link href="/owner/blocklist" prefetch>{t.ownerBlocklistLink}</Link>
-        </p>
+        </div>
       )}
 
       {loadError && (

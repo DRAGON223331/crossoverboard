@@ -1,6 +1,7 @@
 import SiteHeader from '../components/SiteHeader';
 import { getSession } from '../lib/session';
 import { useLanguage } from '../lib/i18n';
+const commandRegistry = require('../../../shared/commandRegistry');
 
 // Public page — no login required, so anyone can check what the bot can do
 // before (or without) signing in. If they're already logged in we still show
@@ -8,7 +9,13 @@ import { useLanguage } from '../lib/i18n';
 // dashboard.
 export async function getServerSideProps({ req }) {
   const session = await getSession(req);
-  return { props: { user: session?.user ?? null } };
+  const groups = {};
+  for (const category of ['games', 'competitive', 'general', 'server_admin', 'premium']) {
+    groups[category] = commandRegistry.list({ category, visibility: 'public' }).map((entry) => ({
+      id: entry.id, cmd: entry.usage, title: entry.title, desc: entry.description,
+    }));
+  }
+  return { props: { user: session?.user ?? null, commandGroups: groups } };
 }
 
 function CommandCard({ cmd, title, desc }) {
@@ -21,8 +28,11 @@ function CommandCard({ cmd, title, desc }) {
   );
 }
 
-export default function Commands({ user }) {
-  const { t, tx } = useLanguage();
+export default function Commands({ user, commandGroups }) {
+  const { t, tx, lang } = useLanguage();
+  const titleFor = (entry) => entry.title?.[lang] || entry.title?.en || '';
+  const descFor = (entry) => entry.desc?.[lang] || entry.desc?.en || '';
+  const cards = (items) => items.map((entry) => <CommandCard key={entry.id} cmd={entry.cmd} title={titleFor(entry)} desc={descFor(entry)} />);
 
   return (
     <div className="shell">
@@ -35,9 +45,7 @@ export default function Commands({ user }) {
         <h2>{t.commandsGamesTitle}</h2>
         <p className="lede">{t.commandsGamesLede}</p>
         <div className="cmd-grid">
-          {t.commands.games.map((c) => (
-            <CommandCard key={c.cmd} {...c} />
-          ))}
+          {cards(commandGroups.games || [])}
         </div>
       </section>
 
@@ -45,13 +53,7 @@ export default function Commands({ user }) {
         <h2>{tx('Competitive & Seasonal')}</h2>
         <p className="lede">{tx('New cross-server competition systems.')}</p>
         <div className="cmd-grid">
-          <CommandCard cmd="ranked xo" title={tx("Ranked Tic Tac Toe")} desc={tx("Find a cross-server opponent near your MMR and earn or lose Ranked rating.")} />
-          <CommandCard cmd="ranked connect4" title={tx("Ranked Connect 4")} desc={tx("Queue for a rated Connect 4 match against a player of similar skill.")} />
-          <CommandCard cmd="ranked chess" title={tx("Ranked Chess")} desc={tx("Queue for a rated Chess match. Chess has its own separate ELO/MMR, rank and match history.")} />
-          <CommandCard cmd="ranked profile" title={tx("Ranked Profile")} desc={tx("View your MMR, rank tier, wins, losses, draws and peak rating for the selected game.")} />
-          <CommandCard cmd="ranked leave" title={tx("Leave Ranked Queue")} desc={tx("Cancel your active Ranked matchmaking search.")} />
-          <CommandCard cmd="season" title={tx("Season Progress")} desc={tx("Check your active season level, earned XP, missions and reward track.")} />
-          <CommandCard cmd="reputation [@user]" title={tx("Player Reputation")} desc={tx("View completed matches, recorded forfeits and reliability score.")} />
+          {cards(commandGroups.competitive || [])}
         </div>
       </section>
 
@@ -59,9 +61,7 @@ export default function Commands({ user }) {
         <h2>{t.commandsGeneralTitle}</h2>
         <p className="lede">{t.commandsGeneralLede}</p>
         <div className="cmd-grid">
-          {t.commands.general.map((c) => (
-            <CommandCard key={c.cmd} {...c} />
-          ))}
+          {cards(commandGroups.general || [])}
         </div>
       </section>
 
@@ -69,9 +69,7 @@ export default function Commands({ user }) {
         <h2>{t.commandsAdminTitle}</h2>
         <p className="lede">{t.commandsAdminLede}</p>
         <div className="cmd-grid">
-          {t.commands.admin.map((c) => (
-            <CommandCard key={c.cmd} {...c} />
-          ))}
+          {cards([...(commandGroups.server_admin || []), ...(commandGroups.premium || [])])}
         </div>
       </section>
     </div>

@@ -9,7 +9,7 @@ import {
 import {
   KEYS, getCoreSnapshot, getCoreAdminSnapshot, partyAction, saveShowcase,
   warAction, refereeAction, checkInEvent, pushNotification, markNotificationsRead,
-  publishActivity, recordFraudSignal, getFraudRisk, createBackup, restoreBackup, evaluateServerAchievements,
+  publishActivity, recordFraudSignal, getFraudRisk, createBackup, verifyBackup, restoreBackup, evaluateServerAchievements,
 } from '../../lib/core';
 
 function fail(res, status, message) { return res.status(status).json({ error: message }); }
@@ -263,6 +263,11 @@ export default async function handler(req, res) {
       if (!owner) return fail(res, 403, 'Only the Crossover owner can create a platform backup.');
       const backup = await createBackup(user);
       return res.status(201).json({ backup });
+    }
+    if (action === 'core.backup.verify') {
+      if (!owner) return fail(res, 403, 'Only the Crossover owner can verify a platform backup.');
+      const result = await verifyBackup(String(body.backupId || ''));
+      return res.status(200).json(result);
     }
     if (action === 'core.backup.restore') {
       if (!owner) return fail(res, 403, 'Only the Crossover owner can restore a platform backup.');
