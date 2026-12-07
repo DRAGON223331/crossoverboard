@@ -220,3 +220,7 @@ See `VERCEL_DEPLOYMENT.md` for the deployment model and Primary/Backup semantics
 ## Control Center 2.0, Ranked Anti-Abuse and Server Setup
 
 See [`CONTROL-CENTER-2-ANTIABUSE-SETUP-WIZARD.md`](./CONTROL-CENTER-2-ANTIABUSE-SETUP-WIZARD.md) for deployment and first-run verification. Open `/admin/bot` for owner controls, `/admin/anti-abuse` for manual Ranked integrity review, and `/setup` for the three-step server setup wizard. The separate Pella bot deployment must use the same primary Upstash REST credentials and matching `shared/` contracts.
+
+### Hidden Owner Panel
+
+The dashboard owner can open `/owner-panel` by pressing the notification bell 12 times within 30 seconds. The page is a navigation and monitoring hub; every linked owner page and API keeps its own server-side authorization check. Users who are not the bot owner are redirected to `/servers`, where Discord server managers can access only the servers they are allowed to manage. The hidden click gesture is not treated as an access-control mechanism.
