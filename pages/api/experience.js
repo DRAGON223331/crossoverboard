@@ -2,17 +2,21 @@ import { getSession } from '../../lib/session';
 import { protectMutation } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
 import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
-import { areBlocked, getFriendIds, getFriends, publicPlayerId, remoteGetJSON } from '../../lib/redis';
+import { areBlocked, getFriendIds, getFriends, publicPlayerId, remoteGetJSON, getRedisDiagnostics } from '../../lib/redis';
 import {
   KEYS as PLATFORM_KEYS, getPlatformSnapshot, recordTournamentResult,
 } from '../../lib/platform';
+import { classifyExperienceFailure } from '../../lib/experienceDiagnostics';
 import {
   KEYS, getCoreSnapshot, getCoreAdminSnapshot, partyAction, saveShowcase,
   warAction, refereeAction, checkInEvent, pushNotification, markNotificationsRead,
   publishActivity, recordFraudSignal, getFraudRisk, createBackup, verifyBackup, restoreBackup, evaluateServerAchievements,
 } from '../../lib/core';
 
-function fail(res, status, message) { return res.status(status).json({ error: message }); }
+function fail(res, status, message, code = null) {
+  return res.status(status).json({ error: message, ...(code ? { code } : {}) });
+}
+
 function findMatch(tournament, matchId) {
   for (const round of (Array.isArray(tournament?.bracket) ? tournament.bracket : [])) {
     for (const match of (Array.isArray(round?.matches) ? round.matches : [])) {
@@ -54,11 +58,42 @@ export default async function handler(req, res) {
   const owner = isOwner(session);
 
   if (req.method === 'GET') {
+    let stage = 'redis-health';
+    let redisHealth = null;
     try {
-      const [userGuilds, mutualGuilds, friends, friendIds] = await Promise.all([
-        fetchUserGuilds(session.accessToken), fetchMutualGuilds(session.accessToken),
-        getFriends(user.id), getFriendIds(user.id),
-      ]);
+      redisHealth = await getRedisDiagnostics();
+      if (!redisHealth?.configured || !redisHealth?.primary?.online) {
+        const failure = classifyExperienceFailure(stage, new Error('Primary Redis health check failed.'), redisHealth);
+        console.error('Experience snapshot unavailable:', failure.code, redisHealth?.primary?.error || 'Redis is not configured.');
+        return fail(res, failure.status, failure.message, failure.code);
+      }
+
+      stage = 'discord-user';
+      const userGuilds = await fetchUserGuilds(session.accessToken);
+
+      stage = 'bot-heartbeat';
+      // Check the heartbeat independently so a stale/offline bot is not
+      // misreported as a generic Redis failure.
+      const heartbeat = await remoteGetJSON('crossover:bot:heartbeat', null);
+      const heartbeatAge = heartbeat?.at ? Date.now() - Number(heartbeat.at) : Infinity;
+      if (!heartbeat || heartbeat.online !== true || !Number.isFinite(heartbeatAge) || heartbeatAge < 0 || heartbeatAge > 90_000) {
+        const heartbeatError = new Error(!heartbeat ? 'Bot heartbeat is missing.' : 'Bot heartbeat is stale or offline.');
+        const failure = classifyExperienceFailure(stage, heartbeatError, redisHealth);
+        console.error('Experience snapshot unavailable:', failure.code, heartbeatError.message, `heartbeatAgeMs=${Number.isFinite(heartbeatAge) ? heartbeatAge : 'unknown'}`);
+        return fail(res, failure.status, failure.message, failure.code);
+      }
+      if (!Array.isArray(heartbeat.guildList)) {
+        const heartbeatError = new Error('Bot heartbeat guild list is missing.');
+        const failure = classifyExperienceFailure(stage, heartbeatError, redisHealth);
+        console.error('Experience snapshot unavailable:', failure.code, heartbeatError.message);
+        return fail(res, failure.status, failure.message, failure.code);
+      }
+      // This also confirms that the bot's published guild roster can be
+      // consumed by the same mutual-guild path used by server selectors.
+      const mutualGuilds = await fetchMutualGuilds(session.accessToken);
+
+      stage = 'platform-data';
+      const [friends, friendIds] = await Promise.all([getFriends(user.id), getFriendIds(user.id)]);
       const platform = await getPlatformSnapshot(user.id, {
         includeAdmin: owner, isBotOwner: owner,
         manageableGuildIds: mutualGuilds.filter((guild) => guild.canManage).map((guild) => String(guild.id)),
@@ -82,8 +117,9 @@ export default async function handler(req, res) {
         guilds: mutualGuilds.map((guild) => ({ id: String(guild.id), name: String(guild.name), canManage: Boolean(guild.canManage || owner) })),
       });
     } catch (error) {
-      console.error('Experience snapshot failed:', error.message);
-      return fail(res, 502, 'Could not load Crossover Arena, Social and Community data. Check the shared Redis and Discord connections.');
+      const failure = classifyExperienceFailure(stage, error, redisHealth);
+      console.error('Experience snapshot failed:', { stage, code: failure.code, message: error?.message || 'Unknown error', status: error?.status || null });
+      return fail(res, failure.status, failure.message, failure.code);
     }
   }
 

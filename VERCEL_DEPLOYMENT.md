@@ -85,3 +85,15 @@ Run `npm install` in this directory once to create a matching `package-lock.json
 - `/admin/core`: owner-only migrations, Redis monitoring, anti-fraud signals, metrics, and verified backup/recovery.
 
 The site and API messages for these modules are included in the Arabic/English language system. User-generated text, usernames and server names remain as entered rather than being machine-translated.
+
+## Arena / Social / Community connection checks
+
+The `/api/experience` endpoint requires all three paths to work:
+
+1. The logged-in user's Discord OAuth token must still be valid (`identify guilds`). If the dashboard reports an expired Discord login, sign out of Crossover and authorize Discord again.
+2. Vercel must have `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for the **same primary Upstash database** used by the bot on Pella.
+3. Pella must have those exact same primary Upstash credentials and the current bot must stay online. It publishes `crossover:bot:heartbeat` (including `guildList`) every 20 seconds. The dashboard treats a missing, offline, or older-than-90-seconds heartbeat as unavailable.
+
+After changing Vercel Environment Variables, redeploy the project. After changing Pella variables, restart the bot. Do not use the Redis TCP URL (`redis://` / `rediss://`); use the Upstash REST URL (`https://...upstash.io`).
+
+The experience API now returns a safe diagnostic `code` alongside its localized message, such as `REDIS_NOT_CONFIGURED`, `DISCORD_LOGIN_EXPIRED`, `BOT_HEARTBEAT_UNAVAILABLE`, or `PLATFORM_DATA_UNAVAILABLE`. Detailed server-side errors remain in Vercel Function Logs; credentials and tokens are never returned to the browser.

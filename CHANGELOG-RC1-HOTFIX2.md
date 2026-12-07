@@ -48,3 +48,10 @@
 - Production Next.js build and live Discord/Upstash/Vercel integration tests were not run in this environment. Complete these in Vercel Preview and a test Discord server before production rollout.
 
 A production Next.js build and live Discord/Upstash/Vercel integration tests were not available in this environment. Generate the upgraded dashboard lockfile with `npm install`, then validate a Vercel Preview and test server before production. See `LOCALIZATION-TOURNAMENTS-AND-EVENTS-AR.md` for detailed rules and deployment steps.
+
+## Experience connection diagnostics hotfix
+
+- Replaced the generic Arena / Social / Community load error with staged checks for Vercel Redis health, Discord OAuth guild access, the live bot heartbeat and the shared platform datasets.
+- Added safe response codes and Arabic / English translations for each expected failure mode.
+- Preserved HTTP status details from Discord OAuth guild-list calls so expired authorization can be distinguished from transient rate limits.
+- Added automated coverage for Redis configuration, OAuth expiry, bot heartbeat freshness, missing guild roster and platform-data access failures.
