@@ -1,6 +1,7 @@
 import { getSession } from '../../lib/session';
 import { protectMutation } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
 import { remoteGetJSON, publicPlayerId } from '../../lib/redis';
 import {
@@ -14,6 +15,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
+  const owner = isOwner(session) && Boolean(await getOwnerPanelSession(req));
 
   if (req.method === 'GET') {
     try {
@@ -21,7 +23,6 @@ export default async function handler(req, res) {
         fetchUserGuilds(session.accessToken),
         fetchMutualGuilds(session.accessToken),
       ]);
-      const owner = isOwner(session);
       const snapshot = await getPlatformSnapshot(session.user.id, {
         includeAdmin: owner,
         isBotOwner: owner,
@@ -53,7 +54,7 @@ export default async function handler(req, res) {
       const scope = body.scope === 'global' ? 'global' : 'guild';
       let tournamentInput = { ...body, scope };
       if (scope === 'global') {
-        if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover bot owner can create cross-server tournaments.' });
+        if (!owner) return res.status(403).json({ error: 'Only the Crossover bot owner can create cross-server tournaments.' });
       } else {
         const guildId = String(body.guildId || '');
         const mutualGuilds = await fetchMutualGuilds(session.accessToken);
@@ -86,14 +87,14 @@ export default async function handler(req, res) {
       const current = tournaments[id];
       if (!current) return res.status(404).json({ error: 'Tournament not found.' });
       if (current.scope === 'guild') {
-        if (!isOwner(session)) {
+        if (!owner) {
           const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
           const isCreator = String(current.createdBy) === String(session.user.id);
           if (!access.inGuild || (!isCreator && !access.canManage && !access.isServerOwner)) {
             return res.status(403).json({ error: 'Only the tournament creator or a server manager who is still in the selected server can start it.' });
           }
         }
-      } else if (!isOwner(session)) {
+      } else if (!owner) {
         return res.status(403).json({ error: 'Only the Crossover bot owner can manage cross-server tournaments.' });
       }
       const result = await startTournament(id);
@@ -105,14 +106,14 @@ export default async function handler(req, res) {
       const current = tournaments[id];
       if (!current) return res.status(404).json({ error: 'Tournament not found.' });
       if (current.scope === 'guild') {
-        if (!isOwner(session)) {
+        if (!owner) {
           const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
           const isCreator = String(current.createdBy) === String(session.user.id);
           if (!access.inGuild || (!isCreator && !access.canManage && !access.isServerOwner)) {
             return res.status(403).json({ error: 'Only the tournament creator or a server manager who is still in the selected server can submit results.' });
           }
         }
-      } else if (!isOwner(session)) {
+      } else if (!owner) {
         return res.status(403).json({ error: 'Only the Crossover bot owner can submit cross-server tournament results.' });
       }
       const selectedPublicId = String(body.winnerId || '');
@@ -133,7 +134,7 @@ export default async function handler(req, res) {
       const scope = body.scope === 'global' ? 'global' : 'guild';
       const eventInput = { ...body, scope };
       if (scope === 'global') {
-        if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover bot owner can create global events.' });
+        if (!owner) return res.status(403).json({ error: 'Only the Crossover bot owner can create global events.' });
       } else {
         const guildId = String(body.guildId || '');
         const mutualGuilds = await fetchMutualGuilds(session.accessToken);
@@ -168,7 +169,7 @@ export default async function handler(req, res) {
       const events = await remoteGetJSON(KEYS.events, {});
       const current = events[id];
       if (!current?.id) return res.status(404).json({ error: 'Event not found.' });
-      if (!isOwner(session)) {
+      if (!owner) {
         if (current.scope === 'guild') {
           const access = await getUserGuildAccess(session.accessToken, String(current.guildId || ''));
           const isCreator = String(current.createdBy) === String(session.user.id);
@@ -183,7 +184,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ event: eventRows({ [result.event.id]: result.event }, Date.now(), session.user.id, { visibleGuildIds: [result.event.guildId].filter(Boolean), includeAllGuildEvents: true })[0] });
     }
     if (action === 'season.create') {
-      if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover owner can publish a season.' });
+      if (!owner) return res.status(403).json({ error: 'Only the Crossover owner can publish a season.' });
       const result = await createSeason(body, user);
       const season = result.season || {};
       return res.status(201).json({ season: {
@@ -205,7 +206,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ reward: result });
     }
     if (action === 'report.update') {
-      if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover owner can review reports.' });
+      if (!owner) return res.status(403).json({ error: 'Only the Crossover owner can review reports.' });
       const result = await updateReport(String(body.id || ''), String(body.status || ''), session.user.id, String(body.notes || ''));
       return res.status(200).json({ report: result.report });
     }

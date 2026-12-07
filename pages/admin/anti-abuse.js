@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { getSession } from '../../lib/session';
 import { isOwner } from '../../lib/owner';
 import { getAntiAbuseCases, getHeldRankedResults } from '../../lib/redis';
@@ -9,6 +10,7 @@ export async function getServerSideProps({ req }) {
   const session = await getSession(req);
   if (!session) return { redirect: { destination: '/', permanent: false } };
   if (!isOwner(session)) return { redirect: { destination: '/home', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
   try {
     const [cases, heldResults] = await Promise.all([getAntiAbuseCases(100), getHeldRankedResults()]);
     return { props: { user: session.user, initialCases: cases, initialHeld: heldResults } };

@@ -29,6 +29,8 @@ Set these variables for the Production environment (and Preview too, only if you
 | `UPSTASH_REDIS_REST_URL_2` | No | Optional backup database URL |
 | `UPSTASH_REDIS_REST_TOKEN_2` | No | Optional backup database token |
 | `OWNER_DISCORD_ID` | No | Override the configured bot-owner Discord ID |
+| `OWNER_PANEL_USERNAME` | Yes for Owner Panel | Username for the additional private website login (server-side only) |
+| `OWNER_PANEL_PASSWORD` | Yes for Owner Panel | Password for the additional private website login; use at least 8 characters and keep it out of source control |
 
 Generate independent secrets, for example:
 
@@ -38,6 +40,15 @@ openssl rand -hex 32
 ```
 
 Do not reuse the same value for `SESSION_SECRET` and `PLAYER_DIRECTORY_ID_SECRET`.
+
+## Additional Owner Panel login
+
+The hidden Owner Panel entry opens only after 12 notification-bell clicks within 30 seconds. The route then requires both the configured bot-owner Discord account and a separate website username/password. Set these two values in the dashboard project's Vercel Environment Variables (Production, and Preview only if you use Preview):
+
+- `OWNER_PANEL_USERNAME` — the requested username is `ent2am`.
+- `OWNER_PANEL_PASSWORD` — set this to the password you chose for the private owner login (use a unique value of at least 8 characters).
+
+These are server-only environment variables, not values stored in the browser bundle. Do not add the real password to a committed `.env` file or source code. After saving the variables, redeploy the dashboard. The owner login session is encrypted, HttpOnly, SameSite=Strict, and expires after two hours; login attempts are rate-limited. Changing either credential invalidates existing owner-panel sessions.
 
 ## Discord OAuth2
 

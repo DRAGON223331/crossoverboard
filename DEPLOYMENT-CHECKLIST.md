@@ -129,3 +129,10 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 - [ ] Open `/admin/bot`; configure an accessible text alert channel before enabling operations alerts.
 - [ ] Open `/admin/anti-abuse` as the configured bot owner; risk flags are review signals, not automatic bans.
 - [ ] Run `/setup` on a test guild and verify the bot's channel and Ranked thread permissions.
+
+## Owner Panel second login
+
+- [ ] In the dashboard hosting environment, set `OWNER_PANEL_USERNAME=ent2am`.
+- [ ] Set `OWNER_PANEL_PASSWORD` to the private password you chose (at least 8 characters; do not commit it to the repository).
+- [ ] Redeploy the dashboard, sign in using the configured bot-owner Discord account, then use 12 notification-bell clicks within 30 seconds to reach the private login.
+- [ ] Confirm the login redirects to `/owner-panel` and direct visits to owner pages/APIs are rejected without the encrypted owner session.

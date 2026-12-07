@@ -1,4 +1,5 @@
 import SiteHeader from '../../components/SiteHeader';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { getSession } from '../../lib/session';
 import { isOwner } from '../../lib/owner';
 import { getAllBlocks } from '../../lib/redis';
@@ -10,6 +11,7 @@ export async function getServerSideProps({ req }) {
   // Not an admin-permissions check like the guild pages — this is data with
   // no server to be an admin of, so it's gated to the bot owner specifically.
   if (!isOwner(session)) return { redirect: { destination: '/servers', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
 
   const { rows, total } = await getAllBlocks();
 

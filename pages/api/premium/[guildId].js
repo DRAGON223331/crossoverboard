@@ -2,6 +2,7 @@ import { getSession } from '../../../lib/session';
 import { protectMutation } from '../../../lib/security';
 import { getUserGuildAccess } from '../../../lib/discord';
 import { isOwner } from '../../../lib/owner';
+import { getOwnerPanelSession } from '../../../lib/ownerGate';
 import {
   isActive,
   getViewerAccess,
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
 
+  const owner = isOwner(session) && Boolean(await getOwnerPanelSession(req));
   const { guildId } = req.query;
   if (!(await protectMutation(req, res, session.user.id, `premium:${guildId}`, { limit: 20, windowSeconds: 60 }))) return;
   if (!/^\d{17,20}$/.test(String(guildId))) return res.status(400).json({ error: 'Bad server id.' });
@@ -28,7 +30,7 @@ export default async function handler(req, res) {
   const viewer = {
     userId: session.user.id,
     isServerOwner: access.isServerOwner,
-    isBotOwner: isOwner(session),
+    isBotOwner: owner,
     inGuild: access.inGuild,
   };
 

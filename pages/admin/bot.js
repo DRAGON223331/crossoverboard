@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { getSession } from '../../lib/session';
 import { isOwner } from '../../lib/owner';
 import { getBotControlGlobal, getBotControlAudit, getBotControlSnapshots, remoteGetJSON } from '../../lib/redis';
@@ -10,6 +11,7 @@ export async function getServerSideProps({ req }) {
   const session = await getSession(req);
   if (!session) return { redirect: { destination: '/', permanent: false } };
   if (!isOwner(session)) return { redirect: { destination: '/home', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
   try {
     const [control, audit, snapshots, heartbeat] = await Promise.all([getBotControlGlobal(), getBotControlAudit(15), getBotControlSnapshots(12), remoteGetJSON('crossover:bot:heartbeat', null)]);
     const bot = heartbeat ? { online: Boolean(heartbeat.online && Date.now() - Number(heartbeat.at || 0) <= 60_000), version: String(heartbeat.version || 'unknown'), guilds: Number(heartbeat.guilds || 0), activeMatches: Number(heartbeat.activeMatches || 0), activeThreads: Number(heartbeat.activeThreads || 0), ping: Number.isFinite(Number(heartbeat.ping)) ? Number(heartbeat.ping) : null, operations: heartbeat.operations || {} } : null;

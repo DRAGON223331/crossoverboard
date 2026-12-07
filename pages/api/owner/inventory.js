@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { getOwnerPanelSession } from '../../../lib/ownerGate';
 import { protectMutation } from '../../../lib/security';
 import { isOwner } from '../../../lib/owner';
 import {
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   if (!isOwner(session)) return res.status(403).json({ error: 'Owner only.' });
+  if (!(await getOwnerPanelSession(req))) return res.status(403).json({ error: 'Owner panel login required.' });
   if (!(await protectMutation(req, res, session.user.id, 'owner-inventory', { limit: 30, windowSeconds: 60 }))) return;
 
   if (req.method === 'GET') {

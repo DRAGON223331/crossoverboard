@@ -1,4 +1,5 @@
 import SiteHeader from '../../components/SiteHeader';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { useState, useRef, useCallback } from 'react';
 import { getSession } from '../../lib/session';
 import { isOwner } from '../../lib/owner';
@@ -9,6 +10,7 @@ export async function getServerSideProps({ req }) {
   const session = await getSession(req);
   if (!session) return { redirect: { destination: '/', permanent: false } };
   if (!isOwner(session)) return { redirect: { destination: '/servers', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
 
   return { props: { user: session.user } };
 }

@@ -1,4 +1,5 @@
 import { getSession } from '../../../lib/session';
+import { getOwnerPanelSession } from '../../../lib/ownerGate';
 import { isOwner } from '../../../lib/owner';
 import { protectMutation } from '../../../lib/security';
 import {
@@ -15,6 +16,7 @@ export default async function handler(req, res) {
   const session = await getSession(req);
   if (!session) return res.status(401).json({ error: 'Not logged in.' });
   if (!isOwner(session)) return res.status(403).json({ error: 'Only the Crossover bot owner can review global Ranked risk cases.' });
+  if (!(await getOwnerPanelSession(req))) return res.status(403).json({ error: 'Owner panel login required.' });
 
   if (req.method === 'GET') {
     try {

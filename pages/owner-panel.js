@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getOwnerPanelSession } from '../lib/ownerGate';
 import { getSession } from '../lib/session';
 import { isOwner } from '../lib/owner';
 import { remoteGetJSON } from '../lib/redis';
@@ -9,8 +10,10 @@ export async function getServerSideProps({ req }) {
   const session = await getSession(req);
   if (!session) return { redirect: { destination: '/', permanent: false } };
   // The hidden entry point is not an authorization mechanism. Every owner
-  // route and API still performs its own server-side permission check.
+  // route and API independently checks both the Discord owner identity and
+  // the encrypted website-password session on the server.
   if (!isOwner(session)) return { redirect: { destination: '/servers', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
 
   let heartbeat = null;
   try { heartbeat = await remoteGetJSON('crossover:bot:heartbeat', null); } catch { /* the panel remains usable without telemetry */ }

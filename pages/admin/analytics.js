@@ -1,4 +1,5 @@
 import { getSession } from '../../lib/session';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { isOwner } from '../../lib/owner';
 import { getPlatformSnapshot } from '../../lib/platform';
 import SiteHeader from '../../components/SiteHeader';
@@ -8,6 +9,7 @@ export async function getServerSideProps({ req }) {
   const session = await getSession(req);
   if (!session) return { redirect: { destination: '/', permanent: false } };
   if (!isOwner(session)) return { redirect: { destination: '/home', permanent: false } };
+  if (!(await getOwnerPanelSession(req))) return { redirect: { destination: '/owner-login', permanent: false } };
   try { const data = await getPlatformSnapshot(session.user.id, { includeAdmin: true }); return { props: { user: session.user, analytics: data.operations.analytics } }; }
   catch { return { props: { user: session.user, analytics: { matches: 0, games: {} }, loadError: true } }; }
 }

@@ -1,6 +1,7 @@
 import { getSession } from '../../lib/session';
 import { protectMutation } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
+import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
 import { areBlocked, getFriendIds, getFriends, publicPlayerId, remoteGetJSON, getRedisDiagnostics } from '../../lib/redis';
 import {
@@ -29,8 +30,8 @@ function selectedWinner(tournament, publicId) {
   return (Array.isArray(tournament?.participants) ? tournament.participants : [])
     .find((participant) => publicPlayerId(participant.id) === String(publicId));
 }
-async function requireGuildManager(session, guildId) {
-  if (isOwner(session)) return { inGuild: true, canManage: true, isServerOwner: true };
+async function requireGuildManager(session, guildId, owner) {
+  if (owner) return { inGuild: true, canManage: true, isServerOwner: true };
   const access = await getUserGuildAccess(session.accessToken, String(guildId || ''));
   if (!access.inGuild || (!access.canManage && !access.isServerOwner)) {
     const error = new Error('You must still belong to that Discord server and have Manage Server or Administrator permission.');
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
   const session = await getSession(req);
   if (!session) return fail(res, 401, 'Not logged in.');
   const user = { id: String(session.user.id), username: String(session.user.username || 'Crossover Player') };
-  const owner = isOwner(session);
+  const owner = isOwner(session) && Boolean(await getOwnerPanelSession(req));
 
   if (req.method === 'GET') {
     let stage = 'redis-health';
@@ -184,7 +185,7 @@ export default async function handler(req, res) {
       const challenger = mutualGuilds.find((guild) => String(guild.id) === challengerGuildId);
       const opponent = mutualGuilds.find((guild) => String(guild.id) === opponentGuildId);
       if (!challenger || !opponent) return fail(res, 403, 'Both servers must have Crossover installed and be available to your account.');
-      await requireGuildManager(session, challengerGuildId);
+      await requireGuildManager(session, challengerGuildId, owner);
       const result = await warAction('create', user, challengerGuildId, {
         ...body, challengerGuildId, opponentGuildId,
         challengerName: challenger.name, opponentName: opponent.name,
@@ -199,7 +200,7 @@ export default async function handler(req, res) {
       const war = wars[warId];
       if (!war) return fail(res, 404, 'Server War not found.');
       const guildId = String(body.guildId || war.opponentGuildId || '');
-      await requireGuildManager(session, guildId);
+      await requireGuildManager(session, guildId, owner);
       const result = await warAction('accept', user, guildId, { id: warId });
       await pushNotification(war.createdBy, 'Server War accepted', `${war.opponentName} accepted your challenge.`, 'war', { warId });
       return res.status(200).json({ war: result.war });
@@ -210,7 +211,7 @@ export default async function handler(req, res) {
       const war = wars[warId];
       if (!war) return fail(res, 404, 'Server War not found.');
       const guildId = String(body.guildId || '');
-      await requireGuildManager(session, guildId);
+      await requireGuildManager(session, guildId, owner);
       const result = await warAction('propose', user, guildId, { id: warId, forScore: body.forScore, againstScore: body.againstScore });
       if (result.war?.status === 'completed') {
         await pushNotification(war.createdBy, 'Server War result verified', 'Both server managers submitted matching scores.', 'war', { warId });
@@ -259,7 +260,7 @@ export default async function handler(req, res) {
         if (tournament.scope === 'guild') {
           // The tournament creator is already a trusted organizer; other users
           // must hold Manage Server / Administrator in the tournament's server.
-          if (String(tournament.createdBy) !== String(user.id)) await requireGuildManager(session, tournament.guildId);
+          if (String(tournament.createdBy) !== String(user.id)) await requireGuildManager(session, tournament.guildId, owner);
         } else return fail(res, 403, 'Only the Crossover owner can resolve a global tournament dispute.');
       }
       const tournaments = await remoteGetJSON(PLATFORM_KEYS.tournaments, {});
@@ -291,7 +292,7 @@ export default async function handler(req, res) {
     }
     if (action === 'community.evaluate') {
       const guildId = String(body.guildId || '');
-      await requireGuildManager(session, guildId);
+      await requireGuildManager(session, guildId, owner);
       const result = await evaluateServerAchievements(guildId);
       return res.status(200).json({ added: result.added || [] });
     }

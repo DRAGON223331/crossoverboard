@@ -227,8 +227,8 @@ test('local tournaments and events use per-server seven-day cooldowns while glob
     assert.match(script, /local retryAt=last\+604800000/);
     assert.match(script, /data\._guildCooldowns\[guildId\]=now/);
   }
-  assert.match(apiSource, /action === 'tournament\.create'[\s\S]*?if \(scope === 'global'\) \{\s*if \(!isOwner\(session\)\)/);
-  assert.match(apiSource, /action === 'event\.create'[\s\S]*?if \(scope === 'global'\) \{\s*if \(!isOwner\(session\)\)/);
+  assert.match(apiSource, /action === 'tournament\.create'[\s\S]*?if \(scope === 'global'\) \{\s*if \(!owner\)/);
+  assert.match(apiSource, /action === 'event\.create'[\s\S]*?if \(scope === 'global'\) \{\s*if \(!owner\)/);
   assert.match(platformSource, /prizePoints: 10/);
   assert.match(platformSource, /champion\.points=math\.max\(0,tonumber\(champion\.points or 0\)\)\+10/);
   assert.match(platformSource, /t\.prizeAwardedAt=tonumber\(ARGV\[4\]\); t\.prizePoints=10/);
