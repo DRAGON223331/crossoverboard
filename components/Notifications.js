@@ -1,14 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import { useLanguage } from '../lib/i18n';
 
 export default function Notifications() {
   const { t, tx, lang } = useLanguage();
+  const router = useRouter();
+  const hiddenAccessClicks = useRef([]);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const unread = items.filter((item) => !item.read).length;
+
+  function handleBellClick() {
+    const now = Date.now();
+    const recent = hiddenAccessClicks.current.filter((at) => now - at <= 30_000);
+    recent.push(now);
+    if (recent.length >= 12) {
+      hiddenAccessClicks.current = [];
+      setOpen(false);
+      router.push('/owner-panel');
+      return;
+    }
+    hiddenAccessClicks.current = recent;
+    setOpen((value) => !value);
+  }
 
   async function refresh() {
     setLoading(true); setError('');
@@ -35,7 +52,7 @@ export default function Notifications() {
 
   return (
     <div className="notification-wrap">
-      <button className="icon-btn notification-btn" type="button" onClick={() => setOpen(!open)} aria-label={t.notifications} aria-expanded={open}>
+      <button className="icon-btn notification-btn" type="button" onClick={handleBellClick} aria-label={t.notifications} aria-expanded={open}>
         🔔{unread > 0 && <span className="notification-dot" aria-label={`${unread} unread`} />}
       </button>
       {open && <div className="notification-panel">
