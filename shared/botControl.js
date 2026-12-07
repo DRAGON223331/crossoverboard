@@ -41,6 +41,13 @@ const DEFAULT_GLOBAL_CONTROL = Object.freeze({
     text: 'Crossover Games Bot',
     activityType: 'Playing',
   }),
+  alerts: Object.freeze({
+    enabled: false,
+    channelId: null,
+    primaryRedisOffline: true,
+    backupRedisOffline: false,
+    errorThreshold: 10,
+  }),
 });
 
 const DEFAULT_GUILD_CONTROL = Object.freeze({
@@ -75,6 +82,7 @@ function normalizeGlobalControl(input) {
   const maintenance = isPlainObject(source.maintenance) ? source.maintenance : {};
   const features = isPlainObject(source.features) ? source.features : {};
   const presence = isPlainObject(source.presence) ? source.presence : {};
+  const alerts = isPlainObject(source.alerts) ? source.alerts : {};
   const activityType = ACTIVITY_TYPES.has(presence.activityType) ? presence.activityType : DEFAULT_GLOBAL_CONTROL.presence.activityType;
   const candidatePrefix = sanitizePrefix(cleanText(source.defaultPrefix, 5, DEFAULT_GLOBAL_CONTROL.defaultPrefix));
   const defaultPrefix = isValidPrefix(candidatePrefix) ? candidatePrefix : DEFAULT_GLOBAL_CONTROL.defaultPrefix;
@@ -103,6 +111,13 @@ function normalizeGlobalControl(input) {
       text: cleanText(presence.text, 80, DEFAULT_GLOBAL_CONTROL.presence.text) || DEFAULT_GLOBAL_CONTROL.presence.text,
       activityType,
     },
+    alerts: {
+      enabled: alerts.enabled === true,
+      channelId: validSnowflakeOrNull(alerts.channelId),
+      primaryRedisOffline: alerts.primaryRedisOffline !== false,
+      backupRedisOffline: alerts.backupRedisOffline === true,
+      errorThreshold: Math.max(1, Math.min(1000, Math.floor(Number(alerts.errorThreshold) || 10))),
+    },
   };
 }
 
@@ -118,6 +133,12 @@ function validateGlobalControl(input) {
   if (input.presence && !isPlainObject(input.presence)) return { valid: false, error: 'Presence settings are invalid.' };
   if (input.presence?.text !== undefined && (typeof input.presence.text !== 'string' || input.presence.text.trim().length > 80)) return { valid: false, error: 'Bot activity text must be 1–80 characters.' };
   if (input.presence?.activityType !== undefined && !ACTIVITY_TYPES.has(input.presence.activityType)) return { valid: false, error: 'Unsupported activity type.' };
+  if (input.alerts && !isPlainObject(input.alerts)) return { valid: false, error: 'Alert settings are invalid.' };
+  if (input.alerts?.enabled !== undefined && typeof input.alerts.enabled !== 'boolean') return { valid: false, error: 'Alert enabled must be true or false.' };
+  if (input.alerts?.channelId !== undefined && input.alerts.channelId !== null && input.alerts.channelId !== '' && !SNOWFLAKE_RE.test(String(input.alerts.channelId))) return { valid: false, error: 'Alert channel must be a valid Discord channel ID.' };
+  if (input.alerts?.enabled === true && !SNOWFLAKE_RE.test(String(input.alerts.channelId || ''))) return { valid: false, error: 'Choose a Discord text channel before enabling operations alerts.' };
+  for (const key of ['primaryRedisOffline', 'backupRedisOffline']) if (input.alerts && input.alerts[key] !== undefined && typeof input.alerts[key] !== 'boolean') return { valid: false, error: `Alert ${key} must be true or false.` };
+  if (input.alerts?.errorThreshold !== undefined && (!Number.isInteger(Number(input.alerts.errorThreshold)) || Number(input.alerts.errorThreshold) < 1 || Number(input.alerts.errorThreshold) > 1000)) return { valid: false, error: 'Alert error threshold must be between 1 and 1000.' };
   for (const locale of ['ar', 'en']) {
     const value = input.maintenance?.message?.[locale];
     if (value !== undefined && (typeof value !== 'string' || value.length > 240)) return { valid: false, error: `Maintenance ${locale} message must be 240 characters or fewer.` };

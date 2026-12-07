@@ -48,7 +48,13 @@
     "crossover:core:translation-audit",
     "crossover:bot:control:guilds",
     "crossover:bot:control:global",
-    "crossover:bot:control:audit"
+    "crossover:bot:control:audit",
+    "crossover:bot:control:snapshots",
+    "crossover:core:fraud:cases",
+    "crossover:ranked:frozen",
+    "crossover:ranked:held-results",
+    "crossover:ranked:pair-history",
+    "crossover:ranked:review-actions"
   ],
   "excluded": [
     "ephemeral interaction tokens",

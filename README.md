@@ -216,3 +216,7 @@ The dashboard now pins Next.js 16.5.0 and React / React DOM 19.3.1. The previous
 The dashboard includes Ranked leaderboards, host-managed single-elimination tournaments, Clubs, Community Events, Seasons and reward claims, Live Operations, Analytics, owner Moderation/Reports, shareable Crossover ID profiles, private transaction history, Crossover Arena, Crossover Social, Crossover Community and Crossover Core 2.0. Sensitive player fields are filtered server-side before serialization. Economic actions in the dashboard are performed through Redis Lua transactions; the per-user ledger is bounded to the latest 100 entries and is shown at `/transactions`.
 
 See `VERCEL_DEPLOYMENT.md` for the deployment model and Primary/Backup semantics. The combined bundle includes the top-level release notes and deployment checklist with the Arena, Social, Community and Core 2.0 scope and release limitations.
+
+## Control Center 2.0, Ranked Anti-Abuse and Server Setup
+
+See [`CONTROL-CENTER-2-ANTIABUSE-SETUP-WIZARD.md`](./CONTROL-CENTER-2-ANTIABUSE-SETUP-WIZARD.md) for deployment and first-run verification. Open `/admin/bot` for owner controls, `/admin/anti-abuse` for manual Ranked integrity review, and `/setup` for the three-step server setup wizard. The separate Pella bot deployment must use the same primary Upstash REST credentials and matching `shared/` contracts.

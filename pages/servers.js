@@ -71,6 +71,8 @@ export default function Servers({ user, guilds, loadError, showOwnerLinks }) {
         <span className="profile-card-arrow">{t.viewProfile} →</span>
       </Link>
 
+      <div className="owner-link fade-in-up d2" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 14 }}><Link href="/setup" prefetch>{'🧭 '}{lang === 'ar' ? 'معالج إعداد سيرفر جديد' : 'New server setup wizard'}</Link></div>
+
       <h1 className="fade-in-up d1">{t.yourServers}</h1>
       <p className="lede fade-in-up d2">{t.yourServersLede}</p>
 
@@ -78,6 +80,7 @@ export default function Servers({ user, guilds, loadError, showOwnerLinks }) {
         <div className="owner-link fade-in-up d2" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <Link href="/admin/bot" prefetch>{'🎛️ '}{lang === 'ar' ? 'التحكم الكامل بالبوت' : 'Complete Bot Control'}</Link>
           <Link href="/admin/live" prefetch>{'📡 '}{lang === 'ar' ? 'المراقبة المباشرة' : 'Live Operations'}</Link>
+          <Link href="/admin/anti-abuse" prefetch>{'🛡️ '}{lang === 'ar' ? 'حماية Ranked' : 'Ranked Anti-Abuse'}</Link>
           <Link href="/owner/blocklist" prefetch>{t.ownerBlocklistLink}</Link>
         </div>
       )}

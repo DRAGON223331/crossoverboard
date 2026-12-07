@@ -120,3 +120,12 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 - `/community` provides server achievements, recurring event sessions, per-session check-in and a transparent community/operations health score (not Discord uptime).
 - `/admin/core` is owner-only and provides versioned migrations, Redis monitoring, anti-fraud signals, metrics and SHA-256 verified backup/restore with a safety snapshot before restore.
 - Dashboard pins Next.js 16.5.0 and React 19.3.1. The old dashboard lockfile was removed because it targeted Next.js 14 / React 18; run `npm install` inside the dashboard directory to generate the new lockfile before switching CI back to `npm ci`.
+
+## Control Center 2.0 / Anti-Abuse / Setup Wizard
+
+- [ ] Deploy the dashboard repository with `shared/` at the repository root (`Root Directory = .`).
+- [ ] Confirm Vercel and Pella use the exact same primary Upstash REST URL/token.
+- [ ] Confirm Discord OAuth includes `identify` and `guilds`; `/setup` also requires the signed-in user to have Manage Server on the selected guild.
+- [ ] Open `/admin/bot`; configure an accessible text alert channel before enabling operations alerts.
+- [ ] Open `/admin/anti-abuse` as the configured bot owner; risk flags are review signals, not automatic bans.
+- [ ] Run `/setup` on a test guild and verify the bot's channel and Ranked thread permissions.
