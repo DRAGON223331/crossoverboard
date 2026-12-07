@@ -12,7 +12,7 @@ const PREVIEWS = {
     alternate: 'ar_AR',
     title: 'Crossover — Cross-server Discord games bot + dashboard',
     description:
-      '🎮 Play against players from every server: Tic Tac Toe, Rock Paper Scissors, Trivia, Flags, Mafia and Musical Chairs.\n' +
+      '🎮 Play against players from every server: Tic Tac Toe, Ludo, Rock Paper Scissors, Trivia, Flags, Mafia and Musical Chairs.\n' +
       '🏆 Points, levels, achievements and leaderboards.\n' +
       '💬 Friends, live chat, and a shop for game skins.\n' +
       '⚙️ Manage the bot in your server — prefix, games room and language — no commands needed.',

@@ -78,6 +78,26 @@
       "ranked": true
     },
     {
+      "id": "ludo",
+      "command": "ludo",
+      "aliases": [],
+      "category": "games",
+      "access": "player",
+      "contexts": [
+        "game-room"
+      ],
+      "visibility": "public",
+      "usage": "ludo",
+      "title": {
+        "ar": "لودو",
+        "en": "Ludo"
+      },
+      "description": {
+        "ar": "العب لودو مع 2 إلى 4 لاعبين من نفس السيرفر أو من سيرفرات مختلفة. أخرج قطعك برمية 6، والتقط قطع الخصوم، وكن أول من يوصل كل قطعه إلى البيت.",
+        "en": "Play Ludo with 2–4 players from the same or different servers. Roll a 6 to leave base, capture opponents, and bring all four tokens home first."
+      }
+    },
+    {
       "id": "ships",
       "command": "ships",
       "aliases": [],

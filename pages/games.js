@@ -11,6 +11,7 @@ export async function getServerSideProps({ req }) {
 const GAME_DATA = [
   { key: 'xo', icon: '⭕❌', name: 'Tic Tac Toe', ar: 'إكس أو', players: '2', category: 'classic', command: '!play xo', description: 'Classic 1v1 X/O with your Crossover skins.' },
   { key: 'connect4', icon: '🔴🟡', name: 'Connect 4', ar: 'كونكت 4', players: '2', category: 'classic', command: '!play connect4', description: 'Drop discs, make four in a row and win the match.' },
+  { key: 'ludo', icon: '🎲', name: 'Ludo', ar: 'لودو', players: '2–4', category: 'classic', command: '!ludo', description: 'A cross-server board game: roll a six, move your four tokens, capture opponents and race home.' },
   { key: 'memory', icon: '🃏', name: 'Memory Match', ar: 'تطابق الذاكرة', players: '2+', category: 'party', command: '!play memory', description: 'Flip cards, remember positions and find the matching pairs.' },
   { key: 'rps', icon: '🪨📄✂️', name: 'Rock Paper Scissors', ar: 'حجر ورق مقص', players: '2', category: 'classic', command: '!play rps', description: 'A quick head-to-head round of Rock, Paper, Scissors.' },
   { key: 'fast', icon: '⚡', name: 'Fastest Click', ar: 'أسرع ضغطة', players: '2+', category: 'party', command: '!play fast', description: 'React first when the signal appears and beat everyone.' },

@@ -93,7 +93,7 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 3. Open `/admin/live`; verify heartbeat age, bot version and both Redis states.
 4. Log in as a normal user; verify owner-only actions are unavailable.
 5. Check `/players` and public Crossover ID pages with visibility settings disabled; hidden values must not appear in the page/API response.
-6. Test casual XO/Connect 4 before Ranked.
+6. Test casual XO/Connect 4 and cross-server Ludo with 2, 3 and 4 players before Ranked.
 7. Test Ranked with two test accounts in two separate Discord servers.
 8. Test a low-value purchase and verify points, inventory and `/transactions`.
 9. Create a test event, club, tournament and season; verify permission and concurrency behavior.

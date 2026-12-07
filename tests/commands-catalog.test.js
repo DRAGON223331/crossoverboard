@@ -41,3 +41,16 @@ test('Registry includes full command descriptions and bilingual owner syntax', (
   assert.ok(registry.resolve('premium').ownerSyntax.ar.some((line) => line === 'premium add user <ID> [duration]'));
   assert.ok(registry.resolve('blacklist').ownerSyntax.en.some((line) => line === 'blacklist add server <server ID>'));
 });
+
+test('Ludo is listed as a bilingual public group game and is not advertised as Ranked', () => {
+  const entry = registry.resolve('ludo');
+  assert.ok(entry);
+  assert.equal(entry.title.ar, 'لودو');
+  assert.equal(entry.title.en, 'Ludo');
+  assert.match(entry.description.ar, /2 إلى 4/);
+  assert.match(entry.description.en, /2–4 players/);
+  assert.equal(entry.ranked, undefined);
+  assert.ok(registry.list({ category: 'games', visibility: 'public' }).some((game) => game.id === 'ludo'));
+  const gamesPage = fs.readFileSync(path.join(__dirname, '../pages/games.js'), 'utf8');
+  assert.match(gamesPage, /key: 'ludo'.*!ludo/s);
+});

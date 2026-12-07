@@ -49,7 +49,7 @@ export default function Social({ user }) {
   const invites = data?.core?.partyInvites || [];
   const party = data?.core?.party;
   const unread = notifications.filter((n) => !n.read).length;
-  const favoriteGameLabel = ({ xo: 'Tic Tac Toe', connect4: 'Connect 4', rps: 'Rock Paper Scissors', trivia: 'Trivia', mafia: 'Mafia', memory: 'Memory Match' })[form.favoriteGame] || 'Tic Tac Toe';
+  const favoriteGameLabel = ({ xo: 'Tic Tac Toe', connect4: 'Connect 4', ludo: 'Ludo', rps: 'Rock Paper Scissors', trivia: 'Trivia', mafia: 'Mafia', memory: 'Memory Match' })[form.favoriteGame] || 'Tic Tac Toe';
 
   return (
     <div className="shell">
@@ -89,7 +89,7 @@ export default function Social({ user }) {
           <form className="panel experience-form" onSubmit={saveShowcase}>
             <label>{tx('Headline')}<input maxLength={80} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={tx('Competitive player · Community builder')} /></label>
             <label>{tx('About me')}<textarea rows={4} maxLength={220} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder={tx('Tell the Crossover community a little about yourself.')} /></label>
-            <label>{tx('Favorite game')}<select value={form.favoriteGame} onChange={(e) => setForm({ ...form, favoriteGame: e.target.value })}><option value="xo">{tx('Tic Tac Toe')}</option><option value="connect4">{tx('Connect 4')}</option><option value="rps">{tx('Rock Paper Scissors')}</option><option value="trivia">{tx('Trivia')}</option><option value="mafia">{tx('Mafia')}</option><option value="memory">{tx('Memory Match')}</option></select></label>
+            <label>{tx('Favorite game')}<select value={form.favoriteGame} onChange={(e) => setForm({ ...form, favoriteGame: e.target.value })}><option value="xo">{tx('Tic Tac Toe')}</option><option value="connect4">{tx('Connect 4')}</option><option value="ludo">{tx('Ludo')}</option><option value="rps">{tx('Rock Paper Scissors')}</option><option value="trivia">{tx('Trivia')}</option><option value="mafia">{tx('Mafia')}</option><option value="memory">{tx('Memory Match')}</option></select></label>
             <label>{tx('Featured labels')}<input value={form.featured} maxLength={120} onChange={(e) => setForm({ ...form, featured: e.target.value })} placeholder={tx('Ranked, Tournament winner, Friendly')} /></label>
             <label>{tx('Profile visibility')}<select value={form.visibility} onChange={(e) => setForm({ ...form, visibility: e.target.value })}><option value="public">{tx('Public')}</option><option value="private">{tx('Private')}</option></select></label>
             <button className="btn glow" disabled={Boolean(busy)}>{tx('Save showcase')}</button>
