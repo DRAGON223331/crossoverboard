@@ -23,3 +23,9 @@ test('Notification bell has a hidden 12-click entry that expires after 30 second
   assert.match(notifications, /recent\.length >= 12/);
   assert.match(notifications, /router\.push\('\/owner-panel'\)/);
 });
+
+test('Home page does not expose Owner Panel shortcuts', () => {
+  const home = read('pages/home.js');
+  assert.doesNotMatch(home, /Crossover Owner Console/);
+  assert.doesNotMatch(home, /href="\/admin\/(live|analytics|moderation|core)"/);
+});
