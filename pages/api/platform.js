@@ -1,5 +1,5 @@
 import { getSession } from '../../lib/session';
-import { protectMutation } from '../../lib/security';
+import { protectMutation, protectRead } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
 import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
@@ -18,6 +18,8 @@ export default async function handler(req, res) {
   const owner = isOwner(session) && Boolean(await getOwnerPanelSession(req));
 
   if (req.method === 'GET') {
+    if (!(await protectRead(req, res, session.user.id, 'platform', { limit: 60, windowSeconds: 60 }))) return;
+
     try {
       const [userGuilds, mutualGuilds] = await Promise.all([
         fetchUserGuilds(session.accessToken),

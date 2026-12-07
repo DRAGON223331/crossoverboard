@@ -1,4 +1,5 @@
 import { getSession } from '../../lib/session';
+import { protectRead } from '../../lib/security';
 import { getPlayersDirectory, getPlayersVisibility, sanitizePlayersDirectoryRows } from '../../lib/redis';
 
 // Backs the /players page's initial load, its "load more" button and its
@@ -14,6 +15,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return res.status(405).end();
   }
+
+  if (!(await protectRead(req, res, session.user.id, 'players-directory', { limit: 60, windowSeconds: 60 }))) return;
 
   const limit = Math.min(60, Math.max(1, parseInt(req.query.limit, 10) || 30));
   const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);

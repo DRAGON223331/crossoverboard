@@ -10,7 +10,7 @@ The Discord Gateway bot runs separately on an always-on Node.js host. The bot re
 - Root Directory: `.` (repository root)
 - Install Command: `npm install` until a matching lockfile is generated and committed
 - Build Command: `npm run build`
-- Node.js: 20.9 or newer
+- Node.js: 24 or newer (Node.js 26 LTS recommended)
 
 Set the environment variables listed in `.env.example` and `VERCEL_DEPLOYMENT.md`. Never commit real tokens or secrets.
 

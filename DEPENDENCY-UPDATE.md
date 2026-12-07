@@ -10,4 +10,4 @@ npm test
 npm run build
 ```
 
-Commit the generated `package-lock.json` after verifying it. CI/Vercel can then use `npm ci`. Use Node.js 20.9 or newer. The current patch environment could not access the npm registry, so a new lockfile and production build could not be generated/verified here.
+Commit the generated `package-lock.json` after verifying it. CI/Vercel can then use `npm ci`. Use Node.js 24 or newer; Node.js 26 LTS is recommended. The current patch environment could not access the npm registry, so a new lockfile and production build could not be generated/verified here.

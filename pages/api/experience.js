@@ -1,5 +1,5 @@
 import { getSession } from '../../lib/session';
-import { protectMutation } from '../../lib/security';
+import { protectMutation, protectRead } from '../../lib/security';
 import { isOwner } from '../../lib/owner';
 import { getOwnerPanelSession } from '../../lib/ownerGate';
 import { fetchMutualGuilds, fetchUserGuilds, getUserGuildAccess } from '../../lib/discord';
@@ -59,6 +59,8 @@ export default async function handler(req, res) {
   const owner = isOwner(session) && Boolean(await getOwnerPanelSession(req));
 
   if (req.method === 'GET') {
+    if (!(await protectRead(req, res, user.id, 'experience', { limit: 30, windowSeconds: 60 }))) return;
+
     let stage = 'redis-health';
     let redisHealth = null;
     try {

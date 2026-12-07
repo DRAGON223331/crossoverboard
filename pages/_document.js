@@ -33,13 +33,15 @@ export default class MyDocument extends Document {
   static async getInitialProps(ctx) {
     const initialProps = await Document.getInitialProps(ctx);
     let lang = 'en';
+    const nonceHeader = ctx.req?.headers?.['x-csp-nonce'];
+    const nonce = typeof nonceHeader === 'string' ? nonceHeader : undefined;
     try {
       const url = new URL(ctx.req?.url || '/', 'http://localhost');
       if (url.searchParams.get('lang') === 'ar') lang = 'ar';
     } catch {
       // keep the English default
     }
-    return { ...initialProps, previewLang: lang };
+    return { ...initialProps, previewLang: lang, nonce };
   }
 
   render() {
@@ -49,7 +51,7 @@ export default class MyDocument extends Document {
 
     return (
       <Html>
-        <Head>
+        <Head nonce={this.props.nonce}>
           <link rel="icon" href="/favicon-64.png" sizes="64x64" type="image/png" />
           <link rel="icon" href="/favicon-256.png" sizes="256x256" type="image/png" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -77,7 +79,7 @@ export default class MyDocument extends Document {
         </Head>
         <body>
           <Main />
-          <NextScript />
+          <NextScript nonce={this.props.nonce} />
         </body>
       </Html>
     );

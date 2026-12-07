@@ -10,7 +10,7 @@
 
 - Framework preset: Next.js.
 - Root directory: `.` (repository root).
-- Node.js runtime: 20.9 or newer (Node 22 LTS is a suitable deployment choice).
+- Node.js runtime: 24 or newer; Node.js 26 LTS is recommended.
 - Build command: `npm run build`.
 - Install command: `npm install` until a matching lockfile is generated after the framework upgrade; after running `npm install` locally, commit the generated lockfile and switch back to `npm ci`.
 

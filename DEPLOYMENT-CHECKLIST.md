@@ -61,7 +61,7 @@ Build settings:
 - Framework: Next.js
 - Install: `npm install` until a matching dashboard lockfile is generated; then use `npm ci`
 - Build: `npm run build`
-- Node.js: 20.9 or newer (use a supported Node LTS line)
+- Node.js: 24 or newer (Node.js 26 LTS is recommended)
 
 Required environment variables:
 
@@ -136,3 +136,11 @@ Set secrets in Vercel Project Settings → Environment Variables. Never commit `
 - [ ] Set `OWNER_PANEL_PASSWORD` to the private password you chose (at least 8 characters; do not commit it to the repository).
 - [ ] Redeploy the dashboard, sign in using the configured bot-owner Discord account, then use 12 notification-bell clicks within 30 seconds to reach the private login.
 - [ ] Confirm the login redirects to `/owner-panel` and direct visits to owner pages/APIs are rejected without the encrypted owner session.
+
+## Security hardening applied
+
+- The dashboard generates a per-request nonce-based Content Security Policy through `proxy.js`; `_document.js` applies the nonce to Next.js scripts.
+- Authenticated read-heavy APIs (`experience`, `platform`, `players`) use shared Upstash rate limits and fail closed if Redis cannot enforce them.
+- The owner-panel logout endpoint is same-origin checked and rate limited; normal site logout clears both the site and owner-panel cookies.
+- The legacy Express dashboard refuses to start without a 32-character `SESSION_SECRET`, uses per-session CSRF tokens on all POST forms, regenerates the session after Discord OAuth, and sends security headers. Keep it disabled unless needed.
+- Chat rate counter increment and expiry are one atomic Redis Lua operation.
